@@ -989,6 +989,7 @@
     <string name="settings_engine_deepl">DeepL</string>
     <string name="settings_engine_google">جوجل</string>
     <string name="settings_engine_local_hymt2">Hy-MT2</string>
+    <string name="settings_engine_local_hymt15">HY-MT1.5</string>
     <string name="settings_engine_local_sakura">ساكورا (JA→zh-CN)</string>
     <string name="settings_engine_niutrans">NiuTrans</string>
     <string name="settings_engine_openai_llm">LLM متوافق مع OpenAI</string>
