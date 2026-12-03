@@ -42,3 +42,36 @@ Make the primary screen-translation path local-first and prevent a selected loca
 offline-first-foundation
 
 The branch contains offline-routing/defaults changes and safer GGUF import storage handling. CI/build and device verification are still pending.
+
+
+## Mandatory first-install requirement (user decision, 2026-12-03)
+
+The acceptance target is now stricter than ordinary offline-first:
+
+- A clean install must contain every resource required for the advertised offline screen-translation path. No in-app model download, language-pack download, or first-run network setup may be required.
+- Bundle the selected translation weights, OCR weights/data, language-identification resources, tokenizer/config/template files, and all native runtime libraries inside the delivered install package(s).
+- First launch must initialize and verify bundled resources locally. Any staging/copy into app-private storage must be local file I/O from the installed package, not a network fetch.
+- Remove/disable download-only setup paths for resources that are required for the core offline mode. Optional cloud features may remain clearly optional and must never be used as fallback.
+- Test from a clean install with networking disabled before declaring readiness.
+
+### Packaging decision and current status
+
+This requirement is **not implemented yet**. The current source still exposes downloadable GGUF presets (Hy-MT2 is approximately 1.13 GB), OCR model download flows, and a Gradle pre-build task that retrieves ONNX Runtime / sherpa artifacts when not cached. The default local-engine setting therefore does not make the installed app self-contained.
+
+The next engineering task is a resource inventory and packaging redesign:
+1. Enumerate every model/config/tokenizer/ONNX/native file used by the selected OCR + translation path, including transitive runtime assets.
+2. Choose the smallest compatible complete local model set that supports the required language directions. Do not ship multiple overlapping LLMs without a demonstrated need.
+3. Vendor/pin all runtime dependencies and model assets in the build inputs, with SHA-256 verification; ensure the final APK/AAB includes them and does not fetch them at first launch.
+4. Add an install-time/resource-readiness test that checks every required asset exists and matches its expected digest.
+5. Validate package size, install/storage footprint, peak RAM and inference latency on the TECNO CK7n. If the full required resource set cannot fit or run acceptably, the architecture/model choice must be revised rather than asking the user to download files later.
+
+A single APK containing a 1.13 GB translation model plus OCR assets may be very large. Android app-store delivery limits and device storage/RAM must be measured before choosing APK versus split APK/AAB delivery. Split delivery is acceptable only if all required splits are installed automatically as part of the normal app installation; an in-app download is not acceptable.
+
+### Revised completion gates
+
+- Self-contained install package: not started.
+- Bundled OCR + language ID assets: inventory not complete.
+- Bundled translation model: not packaged; current Hy-MT2 remains download/import based.
+- Build-time dependencies vendored/pinned without network fetch: not complete.
+- Clean-install airplane-mode test: not run.
+- TECNO CK7n RAM/storage/performance validation: not run.
