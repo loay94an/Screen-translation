@@ -288,7 +288,7 @@ internal fun ModelManagementScreen(
                     if (entries.isEmpty()) return@forEach
                     val (key, title, hint) = group
                     item(key = "$key-title") { ModelGroupHeading(stringResource(title), stringResource(hint)) }
-                    items(entries.sortedByDescending { it.installed }, key = { it.id }) { entry ->
+                    items(entries.sortedWith(compareBy<LocalModelEntry> { fitsById[it.id]?.compatible != true }.thenByDescending { it.installed }), key = { it.id }) { entry ->
                         val kind = entry.kind
                         val workId = kind?.takeUnless { entry.installed }?.let { activeDownloads[it]?.id ?: queuedIds[it] }
                         val fit = fitsById[entry.id]
@@ -515,7 +515,7 @@ private fun ManagedModelCard(
     downloadEnabled: Boolean,
     compatibilityMessage: String,
     recommended: Boolean,
-    download: WorkInfo?
+    download: WorkInfo?,
     downloadId: UUID?,
     queued: Boolean,
     onUse: () -> Unit,
