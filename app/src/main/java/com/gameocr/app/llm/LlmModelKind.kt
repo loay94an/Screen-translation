@@ -52,6 +52,15 @@ enum class LlmModelKind(
         targetLangMode = TargetLangMode.FOLLOWS_SETTINGS,
     ),
 
+    /** Tencent HY-MT1.5-1.8B multilingual translation model; standard Q4_K_M GGUF. */
+    HY_MT1_5_1_8B_Q4_K_M(
+        displayName = "HY-MT1.5-1.8B (Q4_K_M)",
+        fileName = "HY-MT1.5-1.8B-Q4_K_M.gguf",
+        downloadUrl = "https://huggingface.co/tencent/HY-MT1.5-1.8B-GGUF/resolve/0d49e6cb9e01f6c0896186fc3c6f261cac94f9dd/HY-MT1.5-1.8B-Q4_K_M.gguf",
+        approxSizeMb = 1130,
+        targetLangMode = TargetLangMode.FOLLOWS_SETTINGS,
+    ),
+
     /** Official Qwen3.5-based multilingual translation weights, downloaded on demand. */
     INDEX_TRANSLATE_2B_Q4_K_M(
         displayName = "Index-Translate-2B (Q4_K_M)",
@@ -94,17 +103,18 @@ enum class LlmModelKind(
         2375, TargetLangMode.FOLLOWS_SETTINGS,
     );
 
-    val usesGgufTemplate: Boolean get() = this != SAKURA_1_5B_Q4 && this != HY_MT2_1_8B_Q4_K_M
+    val usesGgufTemplate: Boolean get() = this != SAKURA_1_5B_Q4 && this != HY_MT2_1_8B_Q4_K_M && this != HY_MT1_5_1_8B_Q4_K_M
 
     /** These presets share the generic engine but keep their own stable file/configuration ID. */
     val managedViaGeneric: Boolean get() = this != SAKURA_1_5B_Q4 &&
-        this != HY_MT2_1_8B_Q4_K_M && this != INDEX_TRANSLATE_2B_Q4_K_M
+        this != HY_MT2_1_8B_Q4_K_M && this != HY_MT1_5_1_8B_Q4_K_M && this != INDEX_TRANSLATE_2B_Q4_K_M
 
     /**
      * Translation-tuned models keep their own prompt and sampling; user prompt and sampling
      * overrides apply only to general models (this preset and every imported GGUF).
      */
     val specialized: Boolean get() = this == SAKURA_1_5B_Q4 || this == HY_MT2_1_8B_Q4_K_M ||
+        this == HY_MT1_5_1_8B_Q4_K_M ||
         this == INDEX_TRANSLATE_2B_Q4_K_M || this == TRANSLATEGEMMA_4B_Q4_K_M
 
     companion object {
