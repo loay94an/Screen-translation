@@ -11392,6 +11392,7 @@ internal fun translationEngineAfterLanguageChange(
 internal fun isLocalLlmEngine(engine: TranslatorEngine): Boolean = when (engine) {
     TranslatorEngine.LOCAL_SAKURA,
     TranslatorEngine.LOCAL_HY_MT2,
+    TranslatorEngine.LOCAL_HY_MT1_5,
     TranslatorEngine.LOCAL_INDEX_TRANSLATE,
     TranslatorEngine.LOCAL_QWEN3 -> true
     else -> false
@@ -11400,6 +11401,7 @@ internal fun isLocalLlmEngine(engine: TranslatorEngine): Boolean = when (engine)
 internal fun localLlmModelKindFor(engine: TranslatorEngine): LlmModelKind? = when (engine) {
     TranslatorEngine.LOCAL_SAKURA -> LlmModelKind.SAKURA_1_5B_Q4
     TranslatorEngine.LOCAL_HY_MT2 -> LlmModelKind.HY_MT2_1_8B_Q4_K_M
+    TranslatorEngine.LOCAL_HY_MT1_5 -> LlmModelKind.HY_MT1_5_1_8B_Q4_K_M
     TranslatorEngine.LOCAL_INDEX_TRANSLATE -> LlmModelKind.INDEX_TRANSLATE_2B_Q4_K_M
     TranslatorEngine.LOCAL_QWEN3 -> LlmModelKind.QWEN3_0_6B_Q8_0
     else -> null
