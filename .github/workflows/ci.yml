@@ -71,3 +71,13 @@ jobs:
           name: lint-report
           path: app/build/reports/lint-results-*.html
           if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Upload unit test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: unit-test-reports
+          path: app/build/test-results/testDebugUnitTest/*.xml
+          if-no-files-found: ignore
+          retention-days: 14
