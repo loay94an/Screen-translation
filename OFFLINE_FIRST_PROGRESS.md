@@ -155,3 +155,30 @@ Official documentation checked:
 - https://developers.google.com/ml-kit/vision/text-recognition/v2/android
 - https://developers.google.com/ml-kit/language/identification/android
 - https://developers.google.com/ml-kit/tips/installation-paths
+
+
+## Critical translation-model compatibility finding (2026-12-03)
+
+The official Tencent Hy-MT2-1.8B-GGUF model card explicitly states that this GGUF requires the STQ kernel. It lists the Q4_K_M variant at approximately 1.13 GB, declares Apache-2.0, and lists Arabic among its supported languages. This is relevant to the exact model selected by `LlmModelKind.HY_MT2_1_8B_Q4_K_M`.
+
+The repository's pinned `third_party/llama.cpp` gitlink is `620d2225cc436ab0b001e3200e590e3b286ef9ab` (llama.cpp 0.7.0, 2026-10-15). I fetched the pinned `ggml/include/ggml.h` and `ggml/src/ggml.c` at that exact commit: neither contains `GGML_TYPE_STQ1_0` / `STQ1_0`. Therefore the current native runtime does not recognize the model's required tensor type. The existing comment that selecting Q4_K_M avoids the unsupported low-bit kernel is not sufficient evidence of compatibility and conflicts with the official model card.
+
+The candidate upstream implementation is llama.cpp PR #22836:
+- https://github.com/ggml-org/llama.cpp/pull/22836
+- State observed: open, not merged, `mergeable=false`.
+- Head commit: `1e411d8f5a1e23525fa3265dfb4bd76265465397`.
+- Compared with the repository's pinned submodule, the PR head is only 3 commits ahead of its old merge base and 1,334 commits behind the current pinned llama.cpp commit.
+- The PR's returned workflow runs reported failures (including CPU CI and several ancillary checks). It is not safe to replace the submodule with this stale PR head as-is.
+
+### Impact
+
+The new-install default currently selects `LOCAL_HY_MT2`, but a clean install also lacks the GGUF file and the current pinned native runtime lacks the STQ tensor type. The local route now correctly refuses to fall back to cloud, but the selected model cannot be considered runnable. This is a blocker in Stage 2, not merely a packaging-size concern.
+
+### Required decision before model packaging
+
+Do not download or embed the 1.13 GB Hy-MT2 file into an APK until native compatibility is resolved. The next step is to compare two safe engineering paths:
+
+1. Rebase and review the STQ implementation against the current llama.cpp pin, build the arm64 JNI libraries, and run a real Hy-MT2 GGUF load + inference test; only then consider bundling it.
+2. Evaluate an already-supported standard GGUF model (the repository currently has a Qwen3-0.6B Q8_0 preset, estimated at 639 MB) as a smaller fallback candidate. It is a general model rather than a translation-specialized model, so translation quality—especially to Arabic—must be measured before changing the default.
+
+No model default has been changed and no unverified native patch has been adopted. The exact model and runtime must pass a real inference test before packaging.
