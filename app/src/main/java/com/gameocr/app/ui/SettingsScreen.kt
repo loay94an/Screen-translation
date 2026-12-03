@@ -11283,6 +11283,7 @@ internal fun translatorEngineLabelRes(
     TranslatorEngine.TENCENT -> R.string.settings_engine_tencent
     TranslatorEngine.LOCAL_SAKURA -> R.string.settings_engine_local_sakura
     TranslatorEngine.LOCAL_HY_MT2 -> R.string.settings_engine_local_hymt2
+    TranslatorEngine.LOCAL_HY_MT1_5 -> R.string.settings_engine_local_hymt15
     TranslatorEngine.LOCAL_INDEX_TRANSLATE -> R.string.settings_engine_local_index_translate
     TranslatorEngine.LOCAL_QWEN3 -> R.string.settings_engine_local_qwen3
 }
