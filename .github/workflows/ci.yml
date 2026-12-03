@@ -44,8 +44,8 @@ jobs:
             echo "sdk.dir=$ANDROID_HOME" > local.properties
           fi
 
-      - name: Assemble debug APK and run lint
-        run: ./gradlew --no-daemon assembleDebug lint
+      - name: Assemble debug APK
+        run: ./gradlew --no-daemon assembleDebug
 
       - name: Upload experimental debug APK
         if: success()
@@ -56,7 +56,12 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Run lint
+        if: always()
+        run: ./gradlew --no-daemon lint
+
       - name: Run unit tests
+        if: always()
         run: ./gradlew --no-daemon testDebugUnitTest
 
       - name: Upload lint report (on failure)
