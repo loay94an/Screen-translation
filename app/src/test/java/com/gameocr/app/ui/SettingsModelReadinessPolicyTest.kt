@@ -13,14 +13,15 @@ class SettingsModelReadinessPolicyTest {
         ))
 
     @Test fun selectedAndPresetModelsAreDeduplicated_tableDriven() {
-        for (engine in listOf(TranslatorEngine.OPENAI, TranslatorEngine.GOOGLE_ML_KIT, TranslatorEngine.LOCAL_SAKURA, TranslatorEngine.LOCAL_HY_MT2)) {
+        for (engine in listOf(TranslatorEngine.OPENAI, TranslatorEngine.GOOGLE_ML_KIT, TranslatorEngine.LOCAL_SAKURA, TranslatorEngine.LOCAL_HY_MT2, TranslatorEngine.LOCAL_HY_MT1_5)) {
             for (version in PaddleModelVersion.entries) {
                 val presets = listOf(
                     preset(TranslatorEngine.LOCAL_SAKURA, OcrEngineKind.MANGA_OCR_JA, PaddleModelVersion.V6_SMALL),
                     preset(TranslatorEngine.LOCAL_HY_MT2, OcrEngineKind.PADDLE_ONNX, version),
+                    preset(TranslatorEngine.LOCAL_HY_MT1_5, OcrEngineKind.ML_KIT_JAPANESE, version),
                 ).let { it + it }
                 val request = settingsModelReadinessRequest(engine, version, presets)
-                assertEquals(setOf(LlmModelKind.SAKURA_1_5B_Q4, LlmModelKind.HY_MT2_1_8B_Q4_K_M), request.llmKinds)
+                assertEquals(setOf(LlmModelKind.SAKURA_1_5B_Q4, LlmModelKind.HY_MT2_1_8B_Q4_K_M, LlmModelKind.HY_MT1_5_1_8B_Q4_K_M), request.llmKinds)
                 assertEquals(setOf(version, PaddleModelVersion.V6_SMALL), request.paddleVersions)
                 val counts = mutableMapOf<String, Int>()
                 fun check(key: String): String { counts[key] = counts.getOrDefault(key, 0) + 1; return key }
@@ -34,6 +35,15 @@ class SettingsModelReadinessPolicyTest {
                 assertEquals(request.paddleVersions, result.paddle.keys)
             }
         }
+    }
+
+    @Test fun hyMt15MapsToItsOwnSpecializedLocalModel() {
+        assertTrue(isLocalLlmEngine(TranslatorEngine.LOCAL_HY_MT1_5))
+        assertEquals(
+            LlmModelKind.HY_MT1_5_1_8B_Q4_K_M,
+            localLlmModelKindFor(TranslatorEngine.LOCAL_HY_MT1_5),
+        )
+        assertTrue(LlmModelKind.HY_MT1_5_1_8B_Q4_K_M.specialized)
     }
 
     @Test fun cloudWithoutPresetsDoesNotCheckLlmAndLaterRefreshIsFresh() {
