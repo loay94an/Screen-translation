@@ -150,6 +150,7 @@ class LlmModelInstaller @Inject constructor(
             "index-translate-2b" in lower -> LlmModelKind.INDEX_TRANSLATE_2B_Q4_K_M
             "qwen3-0.6b" in lower -> LlmModelKind.QWEN3_0_6B_Q8_0
                 "sakura" in lower -> LlmModelKind.SAKURA_1_5B_Q4
+                "hy-mt1.5" in lower || "hymt1.5" in lower -> LlmModelKind.HY_MT1_5_1_8B_Q4_K_M
                 "hy-mt2" in lower || "hymt2" in lower -> LlmModelKind.HY_MT2_1_8B_Q4_K_M
                 else -> defaultKind
             }
