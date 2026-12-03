@@ -91,7 +91,9 @@ There are exactly 10 tracked files under `app/src/main/assets/`:
 | `models/bubble_detection/detector-v4-s_int8.onnx` | 11,120,765 | Bubble detection / layout enhancement |
 | `models/doc_orientation/doc_ori.onnx` | 6,788,069 | Document orientation |
 | `models/doc_orientation/textline_ori.onnx` | 1,019,454 | Text-line orientation |
-| Remaining 6 files | 382,? | Licenses / notices; no translation weights or primary OCR detector/recognizer weights |
+| Remaining 6 files | 361,149 | Licenses / notices; no translation weights or primary OCR detector/recognizer weights
+
+Total tracked app assets: 19,933,291 bytes (about 19.0 MiB). |
 
 No GGUF translation model, PaddleOCR detection/recognition pair, Manga OCR model, or language-pack file is tracked in this assets directory. The exact total of tracked assets is recorded by the Git tree; the two orientation models and bubble model are present, but they do not replace the main OCR recognition models.
 
