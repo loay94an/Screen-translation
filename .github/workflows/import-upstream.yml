@@ -1,0 +1,23 @@
+name: Import upstream Screen Translator
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  import-upstream:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mirror upstream Git history and branches
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git clone --mirror https://github.com/ciddwd/overlay-translator.git source.git
+          cd source.git
+          git remote set-url --push origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push --force origin 'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*'
