@@ -11,7 +11,7 @@ Make the primary screen-translation path local-first and prevent a selected loca
 | Stage | Status | Evidence / next action |
 |---|---|---|
 | 1. Initial repository diagnosis | Complete (first pass) | 1,341 tracked tree entries; Android app, MediaProjection, OCR, overlay, translation routing, model catalog and local GGUF runtime are present. Continue reviewing runtime integration and tests. |
-| 2. Offline translation foundation | In progress | New installs now default to the device language and LOCAL_HY_MT2. Local-engine routing no longer silently falls back to OpenAI when the local route is unsupported or the device runtime is unavailable. Build and unit-test verification is pending. |
+| 2. Offline translation foundation | In progress | New installs default to the device language and LOCAL_HY_MT2; local routes no longer silently fall back to OpenAI. The existing GGUF manager/import UI was reviewed, and import now checks reported file size against available app-private storage plus a 128 MiB reserve before copying. Unit-test/build verification is pending. |
 | 3. Automatic capture / incremental OCR | Not started | Review capture service lifecycle, frame deduplication, OCR stability and translation scheduling. |
 | 4. Overlay placement and RTL | Not started | Verify translated bounding boxes, Arabic shaping, RTL direction, multiline sizing and collision behavior. |
 | 5. Images, games, video and speech | Not started | Separate what is technically supported from DRM / FLAG_SECURE / Android capture restrictions; keep speech models local. |
@@ -24,7 +24,7 @@ Make the primary screen-translation path local-first and prevent a selected loca
 2. RoutingTranslator.engineFor() previously returned the OpenAI translator when several local routes were unsupported or the local native runtime was unavailable. These local branches now return an explicit offline-unavailable translator that raises a clear error instead of silently using a network provider.
 3. ML Kit Translate calls downloadModelIfNeeded() and is therefore not a guaranteed first-install offline engine. It must only be considered ready after its required language models are present on-device.
 4. The local Hy-MT2 GGUF preset is approximately 1.13 GB and is not embedded in the current source snapshot. A user must download it once or import a compatible model file before local translation can run. This is not yet a zero-download first-launch experience.
-5. The app's Gradle pre-build task fetches ONNX Runtime / sherpa archives if they are not cached. This affects offline builds, not necessarily runtime operation after installation, and must be handled separately from the app's offline runtime guarantee.
+5. The app's Gradle pre-build task fetches ONNX Runtime / sherpa archives if they are not cached. This affects offline builds, not necessarily runtime operation after installation, and must be handled separately from the app's offline runtime guarantee.\n6. A persistent GGUF catalog, local import UI, cancellation, metadata validation, and per-model settings already exist upstream; these were retained rather than duplicated. The new storage preflight prevents beginning a known-size import when the model plus a 128 MiB reserve cannot fit.
 
 ## Offline acceptance rules
 
