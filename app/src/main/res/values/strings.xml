@@ -1375,6 +1375,7 @@
     <string name="settings_manga_crop_padding_desc">Adds margin only to the Manga OCR recognition crop; it does not enlarge red boxes or translation layout. Keep 0 when DBNet unclip is sufficient, and increase only if edge characters are clipped.</string>
     <string name="settings_engine_local_sakura">Sakura (JA→zh-CN)</string>
     <string name="settings_engine_local_hymt2">Hy-MT2</string>
+    <string name="settings_engine_local_hymt15">HY-MT1.5</string>
     <string name="settings_translator_group_on_device">On-device translation</string>
     <string name="settings_translator_group_local_llm">On-device LLM (no network, model downloaded on demand)</string>
     <string name="settings_translator_group_cloud_llm">Cloud LLM</string>
