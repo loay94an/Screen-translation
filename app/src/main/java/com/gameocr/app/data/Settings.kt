@@ -39,7 +39,8 @@ data class Settings(
     val anthropicModel: String = DEFAULT_ANTHROPIC_MODEL,
     /** BCP-47 源语言代码（如 "auto"/"ja"/"zh-CN"）。从全部 [Languages.ALL] 中选取。 */
     val sourceLang: String = Languages.AUTO.code,
-    val targetLang: String = "zh-CN",
+    /** New installs follow the device language (e.g. ar on an Arabic system). */
+    val targetLang: String = java.util.Locale.getDefault().language.ifBlank { "en" },
     val promptTemplate: String = DEFAULT_PROMPT,
     val openAiRequestOptions: OpenAiRequestOptions = OpenAiRequestOptions(),
     val ocrEngine: OcrEngineKind = OcrEngineKind.ML_KIT_AUTO,
@@ -197,7 +198,8 @@ data class Settings(
     /** PaddleOCR doc-orientation ONNX model mirror. Empty = official HuggingFace source. */
     val orientationModelMirrorUrl: String = "",
     val a11yVolumeTrigger: Boolean = false,
-    val translatorEngine: TranslatorEngine = TranslatorEngine.OPENAI,
+    /** Offline-first default; the user installs/imports the local model before first translation. */
+    val translatorEngine: TranslatorEngine = TranslatorEngine.LOCAL_HY_MT2,
     val openAiProvider: OpenAiProvider = OpenAiProvider.CUSTOM,
     val translationGlossaryEnabled: Boolean = true,
     /** Master gate for source-preservation matching; individual entry states remain untouched. */
