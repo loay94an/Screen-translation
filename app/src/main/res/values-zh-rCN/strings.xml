@@ -2549,4 +2549,19 @@
     <string name="settings_asr_use_glossary">使用术语表辅助识别</string>
     <string name="settings_asr_use_glossary_help">使用已启用词条的原文词，辅助识别人名、地名和专有名词。按当前应用和识别语言筛选，译文仍由翻译设置处理。</string>
     <string name="settings_asr_duration_value">%1$s：%2$s</string>
+    <string name="settings_engine_local_hymt15">HY-MT1.5</string>
+    <string name="model_device_profile_title">设备能力检查</string>
+    <string name="model_device_profile_ram">内存：总计 %1$s · 可用 %2$s</string>
+    <string name="model_device_profile_storage">可用存储空间：%1$s</string>
+    <string name="model_device_profile_abi">处理器架构：%1$s</string>
+    <string name="model_device_recommended">适合此设备的推荐模型：%1$s</string>
+    <string name="model_device_no_recommendation">目前没有模型符合估算的内存和存储要求。</string>
+    <string name="model_device_recommendation_hint">推荐结果根据当前可用内存、存储空间和本机架构计算。实际运行速度和翻译质量仍需测试。</string>
+    <string name="model_fit_compatible">与当前设备资源兼容</string>
+    <string name="model_fit_low_memory">不建议使用：可用内存低于保守估算值</string>
+    <string name="model_fit_low_storage">可用存储空间不足以容纳此模型及安装预留空间</string>
+    <string name="model_fit_unsupported_android">本地模型运行需要 Android 13 或更高版本</string>
+    <string name="model_fit_unsupported_abi">此版本目前仅支持 arm64-v8a 设备</string>
+    <string name="model_fit_memory_unknown">无法读取可用内存，不能确认兼容性</string>
+    <string name="model_fit_storage_unknown">无法确定模型所需的存储空间</string>
 </resources>
