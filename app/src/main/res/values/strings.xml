@@ -2566,5 +2566,5 @@
     <string name="model_fit_unsupported_android">Local model runtime requires Android 13 or later</string>
     <string name="model_fit_unsupported_abi">This build currently supports arm64-v8a devices only</string>
     <string name="model_fit_memory_unknown">Could not read available RAM; compatibility cannot be confirmed</string>
-    <string name="model_fit_storage_unknown">Could not determine the model's required storage</string>
+    <string name="model_fit_storage_unknown">Could not determine the model\'s required storage</string>
 </resources>
