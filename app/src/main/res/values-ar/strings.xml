@@ -1986,4 +1986,18 @@
     <string name="word_select_btn_redraw">إعادة الرسم</string>
     <string name="word_select_btn_translate">ترجمة</string>
     <string name="word_select_hint_drawing">اسحب مستطيلاً حول النص لترجمته</string>
+    <string name="model_device_profile_title">فحص إمكانيات الجهاز</string>
+    <string name="model_device_profile_ram">الذاكرة: %1$s إجمالي · %2$s متاحة</string>
+    <string name="model_device_profile_storage">مساحة التخزين الحرة: %1$s</string>
+    <string name="model_device_profile_abi">معمارية المعالج: %1$s</string>
+    <string name="model_device_recommended">النموذج الموصى به لهذا الجهاز: %1$s</string>
+    <string name="model_device_no_recommendation">لا يوجد حاليًا نموذج يجتاز تقدير الذاكرة ومساحة التخزين.</string>
+    <string name="model_device_recommendation_hint">تعتمد التوصية على الذاكرة المتاحة حاليًا والتخزين ومعمارية المعالج. لا يغني ذلك عن اختبار السرعة وجودة الترجمة فعليًا.</string>
+    <string name="model_fit_compatible">متوافق مع موارد الجهاز الحالية</string>
+    <string name="model_fit_low_memory">غير موصى به: الذاكرة المتاحة أقل من التقدير الاحتياطي</string>
+    <string name="model_fit_low_storage">مساحة التخزين الحرة لا تكفي للنموذج وهامش التثبيت</string>
+    <string name="model_fit_unsupported_android">يتطلب تشغيل النماذج المحلية Android 13 أو أحدث</string>
+    <string name="model_fit_unsupported_abi">هذا الإصدار يدعم حاليًا أجهزة arm64-v8a فقط</string>
+    <string name="model_fit_memory_unknown">تعذر قراءة الذاكرة المتاحة؛ لا يمكن تأكيد التوافق</string>
+    <string name="model_fit_storage_unknown">تعذر تحديد مساحة التخزين المطلوبة للنموذج</string>
 </resources>

@@ -262,3 +262,11 @@ The HY-MT1.5 license is not the old Hy-MT2 Apache notice. Before redistributing 
 3. Verify the model architecture and tokenizer/chat-template metadata against the pinned llama.cpp runtime, then run actual JNI inference on an arm64 target.
 4. Resolve license display/acceptance and publisher disclosure before any public redistribution.
 5. Only after successful inference and legal clearance, implement build-time model staging + checksum enforcement + packaged-resource tests. Do not change the default model or claim self-contained installation yet.
+
+## Device-aware model manager implementation (2026-12-03)
+
+- Added `LocalModelDevicePolicy` with Android API, arm64 ABI, available RAM, conservative model-memory estimate, and free-storage checks. It uses a 512 MiB RAM reserve (or 1/16 of total RAM when larger) and a 512 MiB installation reserve.
+- Added specialized-first recommendation: a translation-specialized model is preferred only when it passes device checks; otherwise the smallest compatible general model is recommended.
+- Extended the existing model manager with a device capability summary and per-model compatibility explanations. Downloads are disabled when current resources do not meet the conservative RAM/storage estimate.
+- Added Arabic and English strings and unit tests for unsupported Android/ABI, low or unknown RAM, low storage, installed-model storage exemption, and recommendation fallback.
+- These checks are advisory; they do not prove load success, translation quality, thermal stability, or acceptable latency. No model weights were downloaded or bundled, no APK was built, and TECNO CK7n testing remains outstanding.

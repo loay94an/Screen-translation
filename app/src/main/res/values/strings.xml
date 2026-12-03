@@ -2553,4 +2553,18 @@
     <string name="settings_asr_use_glossary">Use glossary for recognition</string>
     <string name="settings_asr_use_glossary_help">Use source terms from enabled glossary entries to help recognize names, places and specialized terms. Entries are filtered by the current app and recognition language.</string>
     <string name="settings_asr_duration_value">%1$s: %2$s</string>
+    <string name="model_device_profile_title">Device capability check</string>
+    <string name="model_device_profile_ram">RAM: %1$s total · %2$s available</string>
+    <string name="model_device_profile_storage">Free storage: %1$s</string>
+    <string name="model_device_profile_abi">CPU architecture: %1$s</string>
+    <string name="model_device_recommended">Recommended for this device: %1$s</string>
+    <string name="model_device_no_recommendation">No model currently meets the estimated memory and storage requirements.</string>
+    <string name="model_device_recommendation_hint">Recommendation is based on current free RAM, storage, and native architecture. Actual speed and translation quality still require testing.</string>
+    <string name="model_fit_compatible">Compatible with current device resources</string>
+    <string name="model_fit_low_memory">Not recommended: available RAM is below the conservative estimate</string>
+    <string name="model_fit_low_storage">Not enough free storage for this model and installation reserve</string>
+    <string name="model_fit_unsupported_android">Local model runtime requires Android 13 or later</string>
+    <string name="model_fit_unsupported_abi">This build currently supports arm64-v8a devices only</string>
+    <string name="model_fit_memory_unknown">Could not read available RAM; compatibility cannot be confirmed</string>
+    <string name="model_fit_storage_unknown">Could not determine the model's required storage</string>
 </resources>
