@@ -45,6 +45,24 @@ class RoutingTranslator @Inject constructor(
     private val performanceDiagnostics: RuntimePerformanceDiagnostics,
     private val recentSourceText: RecentSourceText,
 ) : Translator {
+    /**
+     * Never silently route a selected local engine to a cloud provider. A missing native runtime
+     * or unsupported local language pair must remain an explicit offline error.
+     */
+    private val offlineUnavailableTranslator = object : Translator {
+        override suspend fun translate(source: String, settings: Settings): String? =
+            throw TranslationException(
+                "Local translation is unavailable for this device or language pair. " +
+                    "Install a compatible local model and keep the local engine selected."
+            )
+
+        override fun translateStream(source: String, settings: Settings): Flow<String> = flow {
+            throw TranslationException(
+                "Local translation is unavailable for this device or language pair. " +
+                    "Install a compatible local model and keep the local engine selected."
+            )
+        }
+    }
     override suspend fun translate(source: String, settings: Settings): String? {
         recentSourceText.record(listOf(source))
         performanceDiagnostics.beginTranslation()
@@ -510,23 +528,22 @@ class RoutingTranslator @Inject constructor(
         TranslatorEngine.VOLC -> volc
         TranslatorEngine.BAIDU_FANYI -> baiduFanyi
         TranslatorEngine.TENCENT -> tencent
-        // Sakura is fixed to Japanese -> Simplified Chinese; unsupported pairs fall back to OpenAI-compatible LLM.
-        // HY-MT 已从枚举移除（PR 未合主线），软回退目标改为 openAi。
+        // Local engines never fall back to a remote provider. Unsupported pairs stay offline and fail clearly.
         TranslatorEngine.LOCAL_SAKURA ->
             if (shouldUseLocalSakura(settings.sourceLang, settings.targetLang, llamaEngineHolder.isDeviceCapable())) {
                 sakura
             } else {
-                openAi
+                offlineUnavailableTranslator
             }
         TranslatorEngine.LOCAL_INDEX_TRANSLATE ->
-            if (llamaEngineHolder.isDeviceCapable()) indexTranslate else openAi
+            if (llamaEngineHolder.isDeviceCapable()) indexTranslate else offlineUnavailableTranslator
         TranslatorEngine.LOCAL_QWEN3 ->
-            if (llamaEngineHolder.isDeviceCapable()) genericLocal else openAi
+            if (llamaEngineHolder.isDeviceCapable()) genericLocal else offlineUnavailableTranslator
         TranslatorEngine.LOCAL_HY_MT2 ->
             if (shouldUseLocalHyMt2(llamaEngineHolder.isDeviceCapable())) {
                 hyMt2
             } else {
-                openAi
+                offlineUnavailableTranslator
             }
     }
 
