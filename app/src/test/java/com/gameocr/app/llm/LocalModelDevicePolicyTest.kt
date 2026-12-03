@@ -31,7 +31,7 @@ class LocalModelDevicePolicyTest {
         val general = model(size = 256 * mib)
         val specialized = model(size = 512 * mib, kind = LlmModelKind.HY_MT1_5_1_8B_Q4_K_M)
         assertEquals(specialized.id, LocalModelDevicePolicy.recommend(listOf(general, specialized), device())?.id)
-        assertEquals(general.id, LocalModelDevicePolicy.recommend(listOf(general, specialized), device(freeRam = 1600 * mib))?.id)
+        assertEquals(general.id, LocalModelDevicePolicy.recommend(listOf(general, specialized), device(freeRam = 1900 * mib))?.id)
         assertNull(LocalModelDevicePolicy.recommend(listOf(general, specialized), device(freeRam = 256 * mib)))
     }
     @Test fun reportsConservativeMemoryAndStorageBudgets() {
