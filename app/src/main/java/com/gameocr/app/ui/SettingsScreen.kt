@@ -9541,6 +9541,7 @@ private val SETTING_ITEMS: List<SearchEntry> = listOfNotNull(
             R.string.settings_engine_tencent,
             R.string.settings_engine_local_sakura,
             R.string.settings_engine_local_hymt2,
+            R.string.settings_engine_local_hymt15,
             R.string.settings_engine_local_index_translate,
             R.string.settings_engine_local_qwen3,
         ),
@@ -10358,6 +10359,7 @@ private fun presetLlmLabel(preset: TranslationPreset): String = when (preset.tra
     }
     TranslatorEngine.LOCAL_SAKURA -> stringResource(R.string.settings_engine_local_sakura)
     TranslatorEngine.LOCAL_HY_MT2 -> stringResource(R.string.settings_engine_local_hymt2)
+    TranslatorEngine.LOCAL_HY_MT1_5 -> stringResource(R.string.settings_engine_local_hymt15)
     TranslatorEngine.LOCAL_INDEX_TRANSLATE -> stringResource(R.string.settings_engine_local_index_translate)
     TranslatorEngine.LOCAL_QWEN3 -> stringResource(R.string.settings_engine_local_qwen3)
     TranslatorEngine.GOOGLE_ML_KIT -> stringResource(
@@ -10387,6 +10389,7 @@ private fun translatorEngineLabel(engine: TranslatorEngine): String = stringReso
         TranslatorEngine.TENCENT -> R.string.settings_engine_tencent
         TranslatorEngine.LOCAL_SAKURA -> R.string.settings_engine_local_sakura
         TranslatorEngine.LOCAL_HY_MT2 -> R.string.settings_engine_local_hymt2
+        TranslatorEngine.LOCAL_HY_MT1_5 -> R.string.settings_engine_local_hymt15
         TranslatorEngine.LOCAL_INDEX_TRANSLATE -> R.string.settings_engine_local_index_translate
         TranslatorEngine.LOCAL_QWEN3 -> R.string.settings_engine_local_qwen3
     }
