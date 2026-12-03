@@ -219,3 +219,46 @@ HY-MT1.5 Q4_K_M is a promising native-compatible replacement candidate, not yet 
 3. Obtain/confirm the publisher identity needed by the license before distributing the model.
 4. Design package delivery and storage accounting for the 1.13 GB weights; copying the model out of APK assets may temporarily duplicate its storage footprint.
 5. Only after those gates pass, add the pinned build-time asset acquisition and required-asset manifest test.
+
+
+## HY-MT1.5 candidate integration — source work (2026-12-03)
+
+Implemented a separate HY-MT1.5 path without changing the new-install default:
+
+- Added `HyMt15PromptPolicy` with Tencent's official XX↔XX English prompt and ZH↔XX Chinese prompt. It uses full language names and does not inject the app's page/history wrapper into the model's official segment template.
+- Added unit coverage for Arabic target output, Chinese-source/Chinese-target prompt selection, auto source language, regional language tags, and language-name resolution.
+- Registered a distinct `HY_MT1_5_1_8B_Q4_K_M` model kind with the immutable Hugging Face revision URL and Q4_K_M metadata. It remains separate from HY-MT2.
+- Added `HyMt15Translator`, a separate `LOCAL_HY_MT1_5` translator-engine value, routing, local-model readiness mapping, prompt preview, import filename recognition, and English/Arabic settings labels.
+- Added source-wiring and settings model-readiness tests for the new path.
+
+Latest implementation commits:
+- `281465d` — HY-MT1.5 official prompt policy
+- `072cee1` — prompt language variable-shadowing correction
+- `9db45aa` — HY-MT1.5 Q4_K_M model metadata
+- `4b144e1` — dedicated HY-MT1.5 translator adapter
+- `b2c67aa` — local translator-engine setting
+- `2703739` — translator routing
+- `1e6b405` — official prompt preview
+- `57b5277` — GGUF import filename recognition
+- `a51edbd`, `d49b96d`, `78731b9` — settings selection/search labels in English and Arabic
+- `0cb6709` — local model readiness mapping
+- `7c9b8c5` — readiness tests
+- `1687d91` — translator routing/prompt wiring tests
+
+### Validation status and explicit limits
+
+The new source and tests have been committed, but **they are not yet confirmed by a successful CI run**. GitHub Actions has repeatedly cancelled older runs as newer commits arrived; the current run for `1687d919f7c016a79db44d3916a36dd2af402e90` must finish before this integration can be called build-verified.
+
+No HY-MT1.5 GGUF binary has been downloaded, loaded, or run through inference. No native Android inference or TECNO CK7n performance result exists yet. The model is still about 1.13 GB and is not bundled in the APK.
+
+### HY-MT1.5 distribution gate
+
+The HY-MT1.5 license is not the old Hy-MT2 Apache notice. Before redistributing the model inside the self-contained app package, the full HY-MT1.5 license and required Notice must be included, and the required publisher legal-entity disclosure must be supplied. Do not bundle or publish the weights until that gate is resolved. The new model kind is currently a separately downloadable candidate, not a bundled resource.
+
+### Next tasks
+
+1. Let CI/CodeQL complete and repair every compile/test failure introduced by this integration.
+2. Confirm the pinned model file's exact size and SHA-256 from the immutable repository revision.
+3. Verify the model architecture and tokenizer/chat-template metadata against the pinned llama.cpp runtime, then run actual JNI inference on an arm64 target.
+4. Resolve license display/acceptance and publisher disclosure before any public redistribution.
+5. Only after successful inference and legal clearance, implement build-time model staging + checksum enforcement + packaged-resource tests. Do not change the default model or claim self-contained installation yet.
