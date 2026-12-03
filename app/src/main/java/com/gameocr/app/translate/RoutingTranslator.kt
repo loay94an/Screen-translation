@@ -36,6 +36,7 @@ class RoutingTranslator @Inject constructor(
     private val tencent: TencentTranslator,
     private val sakura: SakuraGalTranslator,
     private val hyMt2: HyMt2Translator,
+    private val hyMt15: HyMt15Translator,
     private val indexTranslate: IndexTranslateTranslator,
     private val genericLocal: GenericLocalTranslator,
     private val llamaEngineHolder: LlamaEngineHolder,
@@ -380,6 +381,7 @@ class RoutingTranslator @Inject constructor(
         val kind = when (settings.translatorEngine) {
             TranslatorEngine.LOCAL_SAKURA -> LlmModelKind.SAKURA_1_5B_Q4
             TranslatorEngine.LOCAL_HY_MT2 -> LlmModelKind.HY_MT2_1_8B_Q4_K_M
+            TranslatorEngine.LOCAL_HY_MT1_5 -> LlmModelKind.HY_MT1_5_1_8B_Q4_K_M
             TranslatorEngine.LOCAL_INDEX_TRANSLATE -> LlmModelKind.INDEX_TRANSLATE_2B_Q4_K_M
             TranslatorEngine.LOCAL_QWEN3 -> LlmModelKind.QWEN3_0_6B_Q8_0
             else -> return settings
@@ -545,6 +547,8 @@ class RoutingTranslator @Inject constructor(
             } else {
                 offlineUnavailableTranslator
             }
+        TranslatorEngine.LOCAL_HY_MT1_5 ->
+            if (llamaEngineHolder.isDeviceCapable()) hyMt15 else offlineUnavailableTranslator
     }
 
     internal companion object {
