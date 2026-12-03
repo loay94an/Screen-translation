@@ -75,3 +75,64 @@ A single APK containing a 1.13 GB translation model plus OCR assets may be very 
 - Build-time dependencies vendored/pinned without network fetch: not complete.
 - Clean-install airplane-mode test: not run.
 - TECNO CK7n RAM/storage/performance validation: not run.
+
+
+## Resource inventory — first source pass (2026-12-03)
+
+The first recursive Git tree inventory is complete for tracked paths at commit `6a20dc743bc73b09bfcb8dcfb10bc6bfaf7072dc`. It is a source inventory only; it does not prove runtime readiness or successful packaging.
+
+### Tracked app assets
+
+There are exactly 10 tracked files under `app/src/main/assets/`:
+
+| Path | Bytes | Purpose / status |
+|---|---:|---|
+| `asr/silero_vad.onnx` | 643,854 | Voice activity detection; speech feature, not required for text-only screen translation |
+| `models/bubble_detection/detector-v4-s_int8.onnx` | 11,120,765 | Bubble detection / layout enhancement |
+| `models/doc_orientation/doc_ori.onnx` | 6,788,069 | Document orientation |
+| `models/doc_orientation/textline_ori.onnx` | 1,019,454 | Text-line orientation |
+| Remaining 6 files | 382,? | Licenses / notices; no translation weights or primary OCR detector/recognizer weights |
+
+No GGUF translation model, PaddleOCR detection/recognition pair, Manga OCR model, or language-pack file is tracked in this assets directory. The exact total of tracked assets is recorded by the Git tree; the two orientation models and bubble model are present, but they do not replace the main OCR recognition models.
+
+### Runtime and model-loading paths confirmed from source
+
+- New installs default to `OcrEngineKind.ML_KIT_AUTO` and `TranslatorEngine.LOCAL_HY_MT2`.
+- The app dependencies include bundled ML Kit Text Recognition artifacts for Latin, Japanese, Chinese and Korean, plus ML Kit Language ID. Their final APK contents still need to be verified from an actual build; dependency declarations alone are not package evidence.
+- Devanagari OCR uses the Google Play services optional module-install path (`MlKitOcrModuleManager`); this is not suitable as a required first-install offline feature.
+- PaddleOCR PP-OCRv5 mobile requires three separately downloaded files (detector ONNX, recognizer ONNX, and recognition dictionary/config YAML). Its installer currently fetches from Hugging Face / hf-mirror.
+- Manga OCR has a separate model installer and a model-download path; source comments estimate roughly 140 MB and note that the upstream source may require a proxy.
+- Document-orientation ONNX files and bubble detection ONNX are already in app assets. The orientation installer also contains bundled-asset staging logic.
+- Hy-MT2 is the selected translation model, but `LlmModelInstaller` currently downloads the GGUF into app-private storage or imports it from a user-provided URI. It does not read a bundled model asset.
+- ML Kit Translate is present as an optional dependency and downloads language models on demand; it must not be part of the required offline path.
+- The default selected translation route remains dependent on the Hy-MT2 GGUF file being installed. The app's current settings default therefore still leads to a missing-model state on a clean install.
+
+### Build-time dependencies versus installed runtime assets
+
+- `:app:preBuild` depends on `prepareOnnxRuntime`, which downloads pinned sherpa-onnx and ONNX Runtime archives when their generated build outputs are absent or fail SHA-256 validation. The two archive SHA-256 values are hard-coded in `app/build.gradle.kts`. This is a build-time network dependency, not proof of a runtime download.
+- The ONNX task extracts Java bindings and arm64 JNI libraries into generated build outputs. They are wired into `jniLibs` and file dependencies, but no generated output is committed in the repository.
+- `:llama-android` builds JNI/native libraries from the `third_party/llama.cpp` Git submodule. The submodule source is not a prebuilt runtime asset in `app/src/main/assets`; its exact pinned gitlink and CI checkout behavior still need separate validation.
+- Gradle plugin and Maven dependency resolution also needs a clean-cache/offline-build assessment. This is distinct from the app's no-network-after-install requirement.
+
+### Inventory conclusion and next implementation decision
+
+The current project cannot meet the self-contained install requirement by simply changing a default setting. The core gaps are the missing Hy-MT2 GGUF weights and the unverified final packaging of the OCR/runtime dependencies. The selected core path should be narrowed to one OCR configuration and one translation model; optional OCR, speech, cloud and ML Kit Translate download paths must not block or silently participate in the core flow.
+
+No model has been silently substituted. Hy-MT2 remains the intended translation candidate until its package size, license, supported language coverage, native compatibility and actual TECNO CK7n memory/latency are validated. The current 1.13 GB estimate makes packaging and device tests mandatory before the model choice is final.
+
+### CI status observed during this inventory
+
+For commit `6a20dc743bc73b09bfcb8dcfb10bc6bfaf7072dc`, GitHub reported:
+- CI run `47161381725`: `in_progress`
+- CodeQL run `47161381614`: `in_progress`
+
+These are running checks, not passing checks. Their final conclusions must be checked before marking the source foundation verified.
+
+### Next concrete tasks
+
+1. Finish a complete dependency/model inventory, including exact upstream revisions, file sizes and SHA-256 hashes for the chosen OCR + translation assets.
+2. Verify which ML Kit artifacts truly bundle their model weights and inspect the resulting APK/AAB contents rather than inferring from Maven coordinates.
+3. Decide a supported delivery format for the required large translation weights (single APK versus automatically installed install-time asset split); no post-install download is allowed.
+4. Implement build-time acquisition with pinned immutable revisions and SHA-256 validation, then package every required asset and add a test that fails if any required asset is absent.
+5. Remove required first-run model download/import steps from the core flow while preserving optional features as explicitly optional.
+6. Run clean build, inspect APK/AAB contents and sizes, then clean-install with airplane mode and test on TECNO CK7n.
