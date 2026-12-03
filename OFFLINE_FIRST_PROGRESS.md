@@ -138,3 +138,20 @@ These are running checks, not passing checks. Their final conclusions must be ch
 4. Implement build-time acquisition with pinned immutable revisions and SHA-256 validation, then package every required asset and add a test that fails if any required asset is absent.
 5. Remove required first-run model download/import steps from the core flow while preserving optional features as explicitly optional.
 6. Run clean build, inspect APK/AAB contents and sizes, then clean-install with airplane mode and test on TECNO CK7n.
+
+
+## Official ML Kit packaging verification (2026-12-03)
+
+Checked Google's Android installation documentation against the exact dependency coordinates in `app/build.gradle.kts`:
+
+- `com.google.mlkit:text-recognition`, `text-recognition-japanese`, `text-recognition-chinese`, and `text-recognition-korean` are the **bundled** ML Kit variants. Their models are statically linked at build time; they do not need a first-run Play Services model download.
+- `com.google.mlkit:language-id:17.0.6` is also the bundled Language ID artifact. Google's guide states that it adds about 900 KB and is available immediately.
+- The Devanagari dependency currently used by this app is instead `com.google.android.gms:play-services-mlkit-text-recognition-devanagari`, the **unbundled** Play Services variant. The existing `MlKitOcrModuleManager` explicitly installs it through ModuleInstall; this cannot be a required feature for the no-download core path.
+- ML Kit Translate is a dynamically downloaded model API; it must remain outside the mandatory offline translation route. The app's local Hy-MT2 route is the intended core translation path.
+
+This narrows the first-install OCR plan: use the bundled Latin/Japanese/Chinese/Korean recognizers and bundled language identification as the baseline; keep Devanagari, ML Kit Translate, Paddle model downloads, Manga OCR downloads, speech downloads and cloud providers as optional features or remove them from the core onboarding. The final APK still needs inspection to prove that the resolved bundled AAR contents were actually packaged.
+
+Official documentation checked:
+- https://developers.google.com/ml-kit/vision/text-recognition/v2/android
+- https://developers.google.com/ml-kit/language/identification/android
+- https://developers.google.com/ml-kit/tips/installation-paths
