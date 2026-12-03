@@ -1480,6 +1480,8 @@ enum class TranslatorEngine {
      * 仅 Android 13+ 可用；语言方向跟随 [sourceLang] / [targetLang]。
      */
     LOCAL_HY_MT2,
+    /** Tencent HY-MT1.5-1.8B Q4_K_M, using the official plain segment prompt. */
+    LOCAL_HY_MT1_5,
     LOCAL_INDEX_TRANSLATE,
     LOCAL_QWEN3
 }
