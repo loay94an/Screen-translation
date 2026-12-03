@@ -38,9 +38,10 @@ internal object HyMt15PromptPolicy {
 
     fun build(source: String, sourceLang: String, targetLang: String): String {
         val target = normalizeLanguageCode(targetLang)
-        val source = normalizeLanguageCode(sourceLang)
-        val targetName = languageName(target, chinese = source == "zh" || target == "zh")
-        return if (source == "zh" || target == "zh") {
+        val normalizedSource = normalizeLanguageCode(sourceLang)
+        val chineseInvolved = normalizedSource.startsWith("zh") || target.startsWith("zh")
+        val targetName = languageName(target, chinese = chineseInvolved)
+        return if (chineseInvolved) {
             "将以下文本翻译为$targetName，注意只需要输出翻译后的结果，不要额外解释：\n\n${source.trim()}"
         } else {
             "Translate the following segment into $targetName, without additional explanation.\n\n${source.trim()}"
