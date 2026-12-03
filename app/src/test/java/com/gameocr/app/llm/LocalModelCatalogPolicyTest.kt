@@ -221,4 +221,19 @@ class LocalModelCatalogPolicyTest {
         sizeBytes = 10, architecture = "qwen3", quantization = "Q8_0", chatTemplate = "template",
         config = LocalModelConfig(),
     )
+
+    @Test
+    fun importStoragePreflight_requiresModelAndSafetyReserveWithoutOverflow() {
+        val reserve = LocalModelCatalog.ImportStoragePolicy.RESERVE_BYTES
+        assertTrue(LocalModelCatalog.ImportStoragePolicy.hasEnoughSpace(reserve + 1_000L, 1_000L))
+        assertTrue(LocalModelCatalog.ImportStoragePolicy.hasEnoughSpace(2_000L, 1_000L, 1_000L))
+        assertTrue(LocalModelCatalog.ImportStoragePolicy.hasEnoughSpace(Long.MAX_VALUE, 1L, 0L))
+        assertFalse(LocalModelCatalog.ImportStoragePolicy.hasEnoughSpace(reserve + 999L, 1_000L))
+        assertFalse(LocalModelCatalog.ImportStoragePolicy.hasEnoughSpace(1_000L, 1_001L, 0L))
+        assertFalse(LocalModelCatalog.ImportStoragePolicy.hasEnoughSpace(Long.MAX_VALUE, Long.MAX_VALUE, 1L))
+        assertFalse(LocalModelCatalog.ImportStoragePolicy.hasEnoughSpace(-1L, 1L))
+        assertFalse(LocalModelCatalog.ImportStoragePolicy.hasEnoughSpace(10_000L, 0L))
+        assertFalse(LocalModelCatalog.ImportStoragePolicy.hasEnoughSpace(10_000L, 1L, -1L))
+    }
+
 }
