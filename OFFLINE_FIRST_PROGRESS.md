@@ -182,3 +182,40 @@ Do not download or embed the 1.13 GB Hy-MT2 file into an APK until native compat
 2. Evaluate an already-supported standard GGUF model (the repository currently has a Qwen3-0.6B Q8_0 preset, estimated at 639 MB) as a smaller fallback candidate. It is a general model rather than a translation-specialized model, so translation quality—especially to Arabic—must be measured before changing the default.
 
 No model default has been changed and no unverified native patch has been adopted. The exact model and runtime must pass a real inference test before packaging.
+
+
+## Standard-GGUF translation candidate: Tencent HY-MT1.5-1.8B (2026-12-03)
+
+A better native-runtime candidate was found for the next compatibility test:
+
+- Official repository: `tencent/HY-MT1.5-1.8B-GGUF`.
+- Exact immutable model revision: `0d49e6cb9e01f6c0896186fc3c6f261cac94f9dd`.
+- File: `HY-MT1.5-1.8B-Q4_K_M.gguf`.
+- Published size: 1.13 GB.
+- Published SHA-256: `4383ac0c3c8e476de98ff979c2a3f069f8c4fb385e7860cf2d28da896cc477c7`.
+- Official Tencent model card provides direct `llama.cpp` commands for this Q4_K_M model and its translation prompt templates, and lists Arabic among 36 supported languages.
+- The pinned llama.cpp 0.7.0 source includes `LLM_ARCH_HUNYUAN_DENSE` model loading support. This removes the known STQ tensor-type blocker, but a real model-load and inference test is still required.
+
+Official model source: https://huggingface.co/tencent/HY-MT1.5-1.8B-GGUF/tree/0d49e6cb9e01f6c0896186fc3c6f261cac94f9dd
+
+### License and distribution gate
+
+HY-MT1.5 is **not Apache-2.0**. It is governed by the Tencent HY Community License Agreement. The official license file is pinned at:
+https://huggingface.co/tencent/HY-MT1.5-1.8B/blob/81fc450c04989f66d8d73c1d3fd72c86fba3fbac/License.txt
+
+Important obligations include:
+- Territory excludes the European Union, United Kingdom and South Korea.
+- A redistributed app/model must include a copy of the license and the exact required Notice text.
+- Distribution and product integration require prominent disclosure of the actual provider's full legal name/entity and an explicit statement that Tencent is not affiliated with or endorsing the product.
+- The existing `app/src/main/assets/hy_mt_license.txt` is the old Hy-MT2 Apache notice and is **not** the HY-MT1.5 license or required Notice. It must not be reused as a substitute.
+
+Jordan is not among the named excluded territories, but the full license still applies. Before a public release that bundles HY-MT1.5, the publisher identity/disclosure must be completed and the full license + Notice included. Do not publish this model with a placeholder identity.
+
+### Current decision
+
+HY-MT1.5 Q4_K_M is a promising native-compatible replacement candidate, not yet the selected default. No default was changed and no model binary was downloaded or packaged. Next:
+1. Implement an explicit HY-MT1.5 model preset and its official prompt policy (do not label it HY-MT2).
+2. Add a compatibility smoke test against the pinned llama.cpp JNI build and run actual inference using the pinned GGUF and SHA-256.
+3. Obtain/confirm the publisher identity needed by the license before distributing the model.
+4. Design package delivery and storage accounting for the 1.13 GB weights; copying the model out of APK assets may temporarily duplicate its storage footprint.
+5. Only after those gates pass, add the pinned build-time asset acquisition and required-asset manifest test.
