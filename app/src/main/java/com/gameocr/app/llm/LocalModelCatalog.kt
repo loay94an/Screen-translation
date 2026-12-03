@@ -411,7 +411,7 @@ class LocalModelCatalog @Inject constructor(
             val reportedSize = fileInfo(uri).second
             if (reportedSize != null) {
                 val available = folder.usableSpace
-                if (!LocalModelImportStoragePolicy.hasEnoughSpace(available, reportedSize)) {
+                if (!ImportStoragePolicy.hasEnoughSpace(available, reportedSize)) {
                     throw IOException(
                         "Not enough free storage to import this model. " +
                             "Required: $reportedSize bytes plus a 128 MiB safety reserve; available: $available bytes."
@@ -427,6 +427,19 @@ class LocalModelCatalog @Inject constructor(
                         currentCoroutineContext().ensureActive()
                         val count = input.read(buffer)
                         if (count < 0) break
+                        // Keep the safety reserve throughout the copy, including when the
+                        // document provider cannot report the source file size.
+                        if (!ImportStoragePolicy.hasEnoughSpace(
+                                folder.usableSpace,
+                                count.toLong(),
+                                ImportStoragePolicy.RESERVE_BYTES,
+                            )
+                        ) {
+                            throw IOException(
+                                "Import stopped because free storage is too low. " +
+                                    "The model was not installed; free space must retain a 128 MiB reserve."
+                            )
+                        }
                         output.write(buffer, 0, count)
                         copied += count
                         onProgress(copied)
