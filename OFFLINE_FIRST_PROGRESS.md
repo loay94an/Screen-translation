@@ -1,0 +1,41 @@
+# Offline-first implementation progress
+
+Working repository: https://github.com/loay94an/Screen-translation
+
+## Current objective
+
+Make the primary screen-translation path local-first and prevent a selected local engine from silently sending text to a remote provider.
+
+## Progress
+
+| Stage | Status | Evidence / next action |
+|---|---|---|
+| 1. Initial repository diagnosis | Complete (first pass) | 1,341 tracked tree entries; Android app, MediaProjection, OCR, overlay, translation routing, model catalog and local GGUF runtime are present. Continue reviewing runtime integration and tests. |
+| 2. Offline translation foundation | In progress | New installs now default to the device language and LOCAL_HY_MT2. Local-engine routing no longer silently falls back to OpenAI when the local route is unsupported or the device runtime is unavailable. Build and unit-test verification is pending. |
+| 3. Automatic capture / incremental OCR | Not started | Review capture service lifecycle, frame deduplication, OCR stability and translation scheduling. |
+| 4. Overlay placement and RTL | Not started | Verify translated bounding boxes, Arabic shaping, RTL direction, multiline sizing and collision behavior. |
+| 5. Images, games, video and speech | Not started | Separate what is technically supported from DRM / FLAG_SECURE / Android capture restrictions; keep speech models local. |
+| 6. Arabic-first setup and model management | Not started | Verify onboarding, language selection, local model import, integrity checks, persistent storage and offline readiness state. |
+| 7. Device and airplane-mode validation | Not started | Requires a real APK/device test on TECNO CK7n; do not claim success before that test. |
+
+## Confirmed issues from the first pass
+
+1. Settings originally defaulted to TranslatorEngine.OPENAI and target language zh-CN. New installs now use LOCAL_HY_MT2 and the device's current language code.
+2. RoutingTranslator.engineFor() previously returned the OpenAI translator when several local routes were unsupported or the local native runtime was unavailable. These local branches now return an explicit offline-unavailable translator that raises a clear error instead of silently using a network provider.
+3. ML Kit Translate calls downloadModelIfNeeded() and is therefore not a guaranteed first-install offline engine. It must only be considered ready after its required language models are present on-device.
+4. The local Hy-MT2 GGUF preset is approximately 1.13 GB and is not embedded in the current source snapshot. A user must download it once or import a compatible model file before local translation can run. This is not yet a zero-download first-launch experience.
+5. The app's Gradle pre-build task fetches ONNX Runtime / sherpa archives if they are not cached. This affects offline builds, not necessarily runtime operation after installation, and must be handled separately from the app's offline runtime guarantee.
+
+## Offline acceptance rules
+
+- A local engine selection must never silently switch to OpenAI, Anthropic, Google, DeepL or another remote provider.
+- A missing model must produce a clear local-model readiness message, not a cloud request.
+- Runtime OCR, translation, and overlay must be tested with airplane mode enabled after all required local models have been installed/imported.
+- Model downloads/imports must be explicit, integrity-checked, persisted across app restarts, and never required again after a successful install.
+- Do not label the app fully offline until the above runtime test passes on the target device.
+
+## Latest implementation branch
+
+offline-first-foundation
+
+The branch contains the first offline-routing/defaults changes. CI/build and device verification are still pending.
