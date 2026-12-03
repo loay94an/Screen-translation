@@ -11,7 +11,7 @@ Make the primary screen-translation path local-first and prevent a selected loca
 | Stage | Status | Evidence / next action |
 |---|---|---|
 | 1. Initial repository diagnosis | Complete (first pass) | 1,341 tracked tree entries; Android app, MediaProjection, OCR, overlay, translation routing, model catalog and local GGUF runtime are present. Continue reviewing runtime integration and tests. |
-| 2. Offline translation foundation | In progress | New installs default to the device language and LOCAL_HY_MT2; local routes no longer silently fall back to OpenAI. Existing GGUF import is retained. Fixed the storage-policy call to use the catalog's actual nested policy object, and added a per-chunk free-space guard so imports also retain a 128 MiB reserve when the document provider does not report file size. CI verification is pending. |
+| 2. Offline translation foundation | In progress | New installs default to the device language and LOCAL_HY_MT2; local routes no longer silently fall back to OpenAI. Existing GGUF import is retained. Fixed the storage-policy call to use the catalog's actual nested policy object, and added a per-chunk free-space guard so imports also retain a 128 MiB reserve when the document provider does not report file size. CI verification is pending: the earlier CI and Kotlin/Java CodeQL jobs were cancelled before producing a result. A later test-source review found a missing `assertFalse` import, which has been fixed in commit 7592249; the progress log formatting was fixed in b2947fa. The two fixes still need a fresh successful CI run. |
 | 3. Automatic capture / incremental OCR | Not started | Review capture service lifecycle, frame deduplication, OCR stability and translation scheduling. |
 | 4. Overlay placement and RTL | Not started | Verify translated bounding boxes, Arabic shaping, RTL direction, multiline sizing and collision behavior. |
 | 5. Images, games, video and speech | Not started | Separate what is technically supported from DRM / FLAG_SECURE / Android capture restrictions; keep speech models local. |
@@ -19,6 +19,8 @@ Make the primary screen-translation path local-first and prevent a selected loca
 | 7. Device and airplane-mode validation | Not started | Requires a real APK/device test on TECNO CK7n; do not claim success before that test. |
 
 ## Confirmed issues from the first pass
+
+6. `LocalModelCatalogPolicyTest` called `assertFalse` without importing it. Added the missing JUnit import in commit `759224925cb244733eb8f079d9dea5afa12e214e`. The earlier CI run was cancelled before the fix and cannot validate it.
 
 1. Settings originally defaulted to TranslatorEngine.OPENAI and target language zh-CN. New installs now use LOCAL_HY_MT2 and the device's current language code.
 2. RoutingTranslator.engineFor() previously returned the OpenAI translator when several local routes were unsupported or the local native runtime was unavailable. These local branches now return an explicit offline-unavailable translator that raises a clear error instead of silently using a network provider.
