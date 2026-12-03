@@ -20,4 +20,4 @@ jobs:
           git clone --mirror https://github.com/ciddwd/overlay-translator.git source.git
           cd source.git
           git remote set-url --push origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          git push --force origin 'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*'
+          git push --mirror origin
