@@ -212,4 +212,16 @@ class SettingsDefaultsTest {
             assertEquals(case.toString(), case.expected, settings.dbnetUnclipRatioFor(case.engine), 0.0001f)
         }
     }
+
+    @Test
+    fun newInstallDefaults_useLocalTranslationAndTheDeviceLanguage() {
+        val settings = Settings()
+
+        assertEquals(TranslatorEngine.LOCAL_HY_MT2, settings.translatorEngine)
+        assertEquals(
+            java.util.Locale.getDefault().language.ifBlank { "en" },
+            settings.targetLang,
+        )
+    }
+
 }

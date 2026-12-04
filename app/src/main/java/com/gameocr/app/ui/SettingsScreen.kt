@@ -9541,6 +9541,7 @@ private val SETTING_ITEMS: List<SearchEntry> = listOfNotNull(
             R.string.settings_engine_tencent,
             R.string.settings_engine_local_sakura,
             R.string.settings_engine_local_hymt2,
+            R.string.settings_engine_local_hymt15,
             R.string.settings_engine_local_index_translate,
             R.string.settings_engine_local_qwen3,
         ),
@@ -10358,6 +10359,7 @@ private fun presetLlmLabel(preset: TranslationPreset): String = when (preset.tra
     }
     TranslatorEngine.LOCAL_SAKURA -> stringResource(R.string.settings_engine_local_sakura)
     TranslatorEngine.LOCAL_HY_MT2 -> stringResource(R.string.settings_engine_local_hymt2)
+    TranslatorEngine.LOCAL_HY_MT1_5 -> stringResource(R.string.settings_engine_local_hymt15)
     TranslatorEngine.LOCAL_INDEX_TRANSLATE -> stringResource(R.string.settings_engine_local_index_translate)
     TranslatorEngine.LOCAL_QWEN3 -> stringResource(R.string.settings_engine_local_qwen3)
     TranslatorEngine.GOOGLE_ML_KIT -> stringResource(
@@ -10387,6 +10389,8 @@ private fun translatorEngineLabel(engine: TranslatorEngine): String = stringReso
         TranslatorEngine.TENCENT -> R.string.settings_engine_tencent
         TranslatorEngine.LOCAL_SAKURA -> R.string.settings_engine_local_sakura
         TranslatorEngine.LOCAL_HY_MT2 -> R.string.settings_engine_local_hymt2
+    TranslatorEngine.LOCAL_HY_MT1_5 -> R.string.settings_engine_local_hymt15
+        TranslatorEngine.LOCAL_HY_MT1_5 -> R.string.settings_engine_local_hymt15
         TranslatorEngine.LOCAL_INDEX_TRANSLATE -> R.string.settings_engine_local_index_translate
         TranslatorEngine.LOCAL_QWEN3 -> R.string.settings_engine_local_qwen3
     }
@@ -11279,6 +11283,7 @@ internal fun translatorEngineLabelRes(
     TranslatorEngine.TENCENT -> R.string.settings_engine_tencent
     TranslatorEngine.LOCAL_SAKURA -> R.string.settings_engine_local_sakura
     TranslatorEngine.LOCAL_HY_MT2 -> R.string.settings_engine_local_hymt2
+    TranslatorEngine.LOCAL_HY_MT1_5 -> R.string.settings_engine_local_hymt15
     TranslatorEngine.LOCAL_INDEX_TRANSLATE -> R.string.settings_engine_local_index_translate
     TranslatorEngine.LOCAL_QWEN3 -> R.string.settings_engine_local_qwen3
 }
@@ -11389,6 +11394,7 @@ internal fun translationEngineAfterLanguageChange(
 internal fun isLocalLlmEngine(engine: TranslatorEngine): Boolean = when (engine) {
     TranslatorEngine.LOCAL_SAKURA,
     TranslatorEngine.LOCAL_HY_MT2,
+    TranslatorEngine.LOCAL_HY_MT1_5,
     TranslatorEngine.LOCAL_INDEX_TRANSLATE,
     TranslatorEngine.LOCAL_QWEN3 -> true
     else -> false
@@ -11397,6 +11403,7 @@ internal fun isLocalLlmEngine(engine: TranslatorEngine): Boolean = when (engine)
 internal fun localLlmModelKindFor(engine: TranslatorEngine): LlmModelKind? = when (engine) {
     TranslatorEngine.LOCAL_SAKURA -> LlmModelKind.SAKURA_1_5B_Q4
     TranslatorEngine.LOCAL_HY_MT2 -> LlmModelKind.HY_MT2_1_8B_Q4_K_M
+    TranslatorEngine.LOCAL_HY_MT1_5 -> LlmModelKind.HY_MT1_5_1_8B_Q4_K_M
     TranslatorEngine.LOCAL_INDEX_TRANSLATE -> LlmModelKind.INDEX_TRANSLATE_2B_Q4_K_M
     TranslatorEngine.LOCAL_QWEN3 -> LlmModelKind.QWEN3_0_6B_Q8_0
     else -> null

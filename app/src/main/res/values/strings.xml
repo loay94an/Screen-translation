@@ -44,7 +44,7 @@
     <string name="region_info_full">Current: full screen</string>
     <string name="region_info_set">Region: %1$d × %2$d @ (%3$d, %4$d)</string>
 
-    <string name="main_logs">Logs</string>
+    <string name="main_logs">Work &amp; error reports</string>
     <string name="main_settings">Settings</string>
     <string name="main_action_grant_overlay_first">Grant overlay first</string>
     <string name="main_action_stop">Stop capture service</string>
@@ -1077,7 +1077,8 @@
     <string name="settings_manga_ocr_imported_format">Imported %1$d files → %2$s</string>
 
     <!-- Logs page -->
-    <string name="log_title">Logs</string>
+    <string name="log_title">Work &amp; error reports</string>
+    <string name="log_report_description">Copy or share this report to send the latest capture, OCR, translation, and error details for troubleshooting. It may contain text recognized from your screen; review it before sharing.</string>
     <string name="log_copy">Copy to clipboard</string>
     <string name="log_share">Share logs</string>
     <string name="log_clear">Clear logs</string>
@@ -1105,7 +1106,7 @@
     <string name="log_category_ocr">OCR</string>
     <string name="log_category_translate">Translate</string>
     <string name="log_category_crash">Crash</string>
-    <string name="log_export_header_format">Screen Translator logs (%1$d entries)</string>
+    <string name="log_export_header_format">Screen Translator work and error report (%1$d entries)</string>
     <string name="log_export_export_time">Exported at: </string>
     <string name="log_export_source">Source: </string>
     <string name="log_export_translated">Translation: </string>
@@ -1125,7 +1126,7 @@
     <string name="log_snack_copied_full">Copied full log to clipboard</string>
     <string name="log_snack_copied_summary">Log was too large for the clipboard, so a summary was copied. Use share to save the full log.</string>
     <string name="log_share_chooser">Share / save logs</string>
-    <string name="log_share_subject">Screen Translator logs</string>
+    <string name="log_share_subject">Screen Translator work and error report</string>
     <string name="log_clipboard_label">Screen Translator logs</string>
     <string name="log_message_pair">Source → Translation</string>
     <string name="log_action_expand_full">Expand full log</string>
@@ -1149,6 +1150,7 @@
     <string name="toast_capture_failed">Capture failed: no frame. Try restarting capture.</string>
     <string name="toast_shizuku_dry_run_failed">Shizuku capture isn\'t working — likely not paired via ADB. Open the Shizuku app and start it with ADB / wireless debug, or switch to MediaProjection on the main screen.</string>
     <string name="toast_ocr_failed_format">OCR failed [%1$s]: %2$s</string>
+    <string name="capture_loading_timeout_message">Translation is taking longer than 3 minutes. The loading indicator was dismissed; check the report for the last completed stage and restart the capture service before retrying.</string>
     <string name="toast_ocr_unreliable_result">OCR confidence is too low to detect valid text. Adjust the capture region. If the captured image is blank, black, or blurred, check whether screen-sharing protection is enabled.</string>
 
     <!-- Floating button arc menu (long press) -->
@@ -1375,6 +1377,7 @@
     <string name="settings_manga_crop_padding_desc">Adds margin only to the Manga OCR recognition crop; it does not enlarge red boxes or translation layout. Keep 0 when DBNet unclip is sufficient, and increase only if edge characters are clipped.</string>
     <string name="settings_engine_local_sakura">Sakura (JA→zh-CN)</string>
     <string name="settings_engine_local_hymt2">Hy-MT2</string>
+    <string name="settings_engine_local_hymt15">HY-MT1.5</string>
     <string name="settings_translator_group_on_device">On-device translation</string>
     <string name="settings_translator_group_local_llm">On-device LLM (no network, model downloaded on demand)</string>
     <string name="settings_translator_group_cloud_llm">Cloud LLM</string>
@@ -2552,4 +2555,18 @@
     <string name="settings_asr_use_glossary">Use glossary for recognition</string>
     <string name="settings_asr_use_glossary_help">Use source terms from enabled glossary entries to help recognize names, places and specialized terms. Entries are filtered by the current app and recognition language.</string>
     <string name="settings_asr_duration_value">%1$s: %2$s</string>
+    <string name="model_device_profile_title">Device capability check</string>
+    <string name="model_device_profile_ram">RAM: %1$s total · %2$s available</string>
+    <string name="model_device_profile_storage">Free storage: %1$s</string>
+    <string name="model_device_profile_abi">CPU architecture: %1$s</string>
+    <string name="model_device_recommended">Recommended for this device: %1$s</string>
+    <string name="model_device_no_recommendation">No model currently meets the estimated memory and storage requirements.</string>
+    <string name="model_device_recommendation_hint">Recommendation is based on current free RAM, storage, and native architecture. Actual speed and translation quality still require testing.</string>
+    <string name="model_fit_compatible">Compatible with current device resources</string>
+    <string name="model_fit_low_memory">Not recommended: available RAM is below the conservative estimate</string>
+    <string name="model_fit_low_storage">Not enough free storage for this model and installation reserve</string>
+    <string name="model_fit_unsupported_android">Local model runtime requires Android 13 or later</string>
+    <string name="model_fit_unsupported_abi">This build currently supports arm64-v8a devices only</string>
+    <string name="model_fit_memory_unknown">Could not read available RAM; compatibility cannot be confirmed</string>
+    <string name="model_fit_storage_unknown">Could not determine the model\'s required storage</string>
 </resources>

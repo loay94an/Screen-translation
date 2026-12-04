@@ -36,6 +36,7 @@ class RoutingTranslator @Inject constructor(
     private val tencent: TencentTranslator,
     private val sakura: SakuraGalTranslator,
     private val hyMt2: HyMt2Translator,
+    private val hyMt15: HyMt15Translator,
     private val indexTranslate: IndexTranslateTranslator,
     private val genericLocal: GenericLocalTranslator,
     private val llamaEngineHolder: LlamaEngineHolder,
@@ -45,6 +46,24 @@ class RoutingTranslator @Inject constructor(
     private val performanceDiagnostics: RuntimePerformanceDiagnostics,
     private val recentSourceText: RecentSourceText,
 ) : Translator {
+    /**
+     * Never silently route a selected local engine to a cloud provider. A missing native runtime
+     * or unsupported local language pair must remain an explicit offline error.
+     */
+    private val offlineUnavailableTranslator = object : Translator {
+        override suspend fun translate(source: String, settings: Settings): String? =
+            throw TranslationException(
+                "Local translation is unavailable for this device or language pair. " +
+                    "Install a compatible local model and keep the local engine selected."
+            )
+
+        override fun translateStream(source: String, settings: Settings): Flow<String> = flow {
+            throw TranslationException(
+                "Local translation is unavailable for this device or language pair. " +
+                    "Install a compatible local model and keep the local engine selected."
+            )
+        }
+    }
     override suspend fun translate(source: String, settings: Settings): String? {
         recentSourceText.record(listOf(source))
         performanceDiagnostics.beginTranslation()
@@ -362,6 +381,7 @@ class RoutingTranslator @Inject constructor(
         val kind = when (settings.translatorEngine) {
             TranslatorEngine.LOCAL_SAKURA -> LlmModelKind.SAKURA_1_5B_Q4
             TranslatorEngine.LOCAL_HY_MT2 -> LlmModelKind.HY_MT2_1_8B_Q4_K_M
+            TranslatorEngine.LOCAL_HY_MT1_5 -> LlmModelKind.HY_MT1_5_1_8B_Q4_K_M
             TranslatorEngine.LOCAL_INDEX_TRANSLATE -> LlmModelKind.INDEX_TRANSLATE_2B_Q4_K_M
             TranslatorEngine.LOCAL_QWEN3 -> LlmModelKind.QWEN3_0_6B_Q8_0
             else -> return settings
@@ -510,24 +530,25 @@ class RoutingTranslator @Inject constructor(
         TranslatorEngine.VOLC -> volc
         TranslatorEngine.BAIDU_FANYI -> baiduFanyi
         TranslatorEngine.TENCENT -> tencent
-        // Sakura is fixed to Japanese -> Simplified Chinese; unsupported pairs fall back to OpenAI-compatible LLM.
-        // HY-MT 已从枚举移除（PR 未合主线），软回退目标改为 openAi。
+        // Local engines never fall back to a remote provider. Unsupported pairs stay offline and fail clearly.
         TranslatorEngine.LOCAL_SAKURA ->
             if (shouldUseLocalSakura(settings.sourceLang, settings.targetLang, llamaEngineHolder.isDeviceCapable())) {
                 sakura
             } else {
-                openAi
+                offlineUnavailableTranslator
             }
         TranslatorEngine.LOCAL_INDEX_TRANSLATE ->
-            if (llamaEngineHolder.isDeviceCapable()) indexTranslate else openAi
+            if (llamaEngineHolder.isDeviceCapable()) indexTranslate else offlineUnavailableTranslator
         TranslatorEngine.LOCAL_QWEN3 ->
-            if (llamaEngineHolder.isDeviceCapable()) genericLocal else openAi
+            if (llamaEngineHolder.isDeviceCapable()) genericLocal else offlineUnavailableTranslator
         TranslatorEngine.LOCAL_HY_MT2 ->
             if (shouldUseLocalHyMt2(llamaEngineHolder.isDeviceCapable())) {
                 hyMt2
             } else {
-                openAi
+                offlineUnavailableTranslator
             }
+        TranslatorEngine.LOCAL_HY_MT1_5 ->
+            if (llamaEngineHolder.isDeviceCapable()) hyMt15 else offlineUnavailableTranslator
     }
 
     internal companion object {

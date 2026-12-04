@@ -406,6 +406,18 @@ class LocalModelCatalog @Inject constructor(
         val temporary = File(folder, "model.gguf.tmp")
         var published = false
         try {
+            // GGUF files are often 0.6–1.3 GB. Fail before copying when the provider reports
+            // a size and the app-private model volume cannot hold it plus a small safety reserve.
+            val reportedSize = fileInfo(uri).second
+            if (reportedSize != null) {
+                val available = folder.usableSpace
+                if (!ImportStoragePolicy.hasEnoughSpace(available, reportedSize)) {
+                    throw IOException(
+                        "Not enough free storage to import this model. " +
+                            "Required: $reportedSize bytes plus a 128 MiB safety reserve; available: $available bytes."
+                    )
+                }
+            }
             val fileName = queryDisplayName(uri) ?: uri.lastPathSegment.orEmpty()
             context.contentResolver.openInputStream(uri)?.use { input ->
                 FileOutputStream(temporary).use { output ->
@@ -415,6 +427,19 @@ class LocalModelCatalog @Inject constructor(
                         currentCoroutineContext().ensureActive()
                         val count = input.read(buffer)
                         if (count < 0) break
+                        // Keep the safety reserve throughout the copy, including when the
+                        // document provider cannot report the source file size.
+                        if (!ImportStoragePolicy.hasEnoughSpace(
+                                folder.usableSpace,
+                                count.toLong(),
+                                ImportStoragePolicy.RESERVE_BYTES,
+                            )
+                        ) {
+                            throw IOException(
+                                "Import stopped because free storage is too low. " +
+                                    "The model was not installed; free space must retain a 128 MiB reserve."
+                            )
+                        }
                         output.write(buffer, 0, count)
                         copied += count
                         onProgress(copied)
@@ -597,6 +622,14 @@ class LocalModelCatalog @Inject constructor(
     private fun queryDisplayName(uri: Uri): String? = context.contentResolver.query(
         uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null,
     )?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+
+    internal object ImportStoragePolicy {
+        const val RESERVE_BYTES: Long = 128L * 1024L * 1024L
+
+        fun hasEnoughSpace(availableBytes: Long, modelBytes: Long, reserveBytes: Long = RESERVE_BYTES): Boolean =
+            availableBytes >= 0L && modelBytes > 0L && reserveBytes >= 0L &&
+                modelBytes <= availableBytes && reserveBytes <= availableBytes - modelBytes
+    }
 
     companion object {
         fun builtInId(kind: LlmModelKind): String = LocalModelCatalogPolicy.builtInId(kind)

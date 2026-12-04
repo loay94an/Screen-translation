@@ -1,6 +1,9 @@
 package com.gameocr.app.ui
 
 import android.app.ActivityManager
+import android.content.Context
+import android.os.Build
+import android.os.StatFs
 import android.text.format.Formatter
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -103,9 +106,55 @@ import com.gameocr.app.llm.LocalModelConfig
 import com.gameocr.app.llm.LocalModelEntry
 import com.gameocr.app.llm.LocalModelLoadMode
 import com.gameocr.app.llm.LocalModelMemoryPolicy
+import com.gameocr.app.llm.LocalModelDevicePolicy
+import com.gameocr.app.llm.LocalModelDeviceProfile
+import com.gameocr.app.llm.LocalModelFitStatus
 import com.gameocr.app.llm.LocalLlmSamplingPolicy
 import java.util.UUID
 import java.util.Locale
+
+@Composable
+private fun DeviceCapabilitySummary(profile: LocalModelDeviceProfile, recommended: LocalModelEntry?) {
+    val context = LocalContext.current
+    val totalRam = Formatter.formatFileSize(context, profile.totalMemoryBytes.coerceAtLeast(0L))
+    val freeRam = Formatter.formatFileSize(context, profile.availableMemoryBytes.coerceAtLeast(0L))
+    val freeStorage = Formatter.formatFileSize(context, profile.availableStorageBytes.coerceAtLeast(0L))
+    Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(stringResource(R.string.model_device_profile_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.model_device_profile_ram, totalRam, freeRam), style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.model_device_profile_storage, freeStorage), style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.model_device_profile_abi, profile.supportedAbis.firstOrNull() ?: "unknown"), style = MaterialTheme.typography.bodySmall)
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Text(recommended?.let { context.getString(R.string.model_device_recommended, modelManagerDisplayName(it)) }
+                ?: stringResource(R.string.model_device_no_recommendation),
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (recommended != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.model_device_recommendation_hint), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+private fun modelFitMessage(status: LocalModelFitStatus, context: Context): String = context.getString(
+    when (status) {
+        LocalModelFitStatus.COMPATIBLE -> R.string.model_fit_compatible
+        LocalModelFitStatus.ANDROID_UNSUPPORTED -> R.string.model_fit_unsupported_android
+        LocalModelFitStatus.ABI_UNSUPPORTED -> R.string.model_fit_unsupported_abi
+        LocalModelFitStatus.MEMORY_UNKNOWN -> R.string.model_fit_memory_unknown
+        LocalModelFitStatus.LOW_MEMORY -> R.string.model_fit_low_memory
+        LocalModelFitStatus.STORAGE_UNKNOWN -> R.string.model_fit_storage_unknown
+        LocalModelFitStatus.LOW_STORAGE -> R.string.model_fit_low_storage
+    }
+)
+
+private fun readLocalModelDeviceProfile(context: Context): LocalModelDeviceProfile {
+    val memory = ActivityManager.MemoryInfo()
+    context.getSystemService(ActivityManager::class.java)?.getMemoryInfo(memory)
+    val storage = runCatching { StatFs(context.filesDir.absolutePath).availableBytes }.getOrDefault(0L)
+    return LocalModelDeviceProfile(Build.VERSION.SDK_INT, Build.SUPPORTED_ABIS.toList(), memory.totalMem, memory.availMem, storage)
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -135,10 +184,16 @@ internal fun ModelManagementScreen(
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let(viewModel::importModel)
     }
+    var deviceProfile by remember(context) { mutableStateOf(readLocalModelDeviceProfile(context)) }
+    val fitsById = remember(models, deviceProfile) { models.associate { it.id to LocalModelDevicePolicy.evaluate(it, deviceProfile) } }
+    val recommendedModel = remember(models, deviceProfile) { LocalModelDevicePolicy.recommend(models, deviceProfile) }
     val owner = LocalLifecycleOwner.current
     DisposableEffect(owner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) viewModel.refresh()
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.refresh()
+                deviceProfile = readLocalModelDeviceProfile(context)
+            }
         }
         owner.lifecycle.addObserver(observer)
         onDispose { owner.lifecycle.removeObserver(observer) }
@@ -210,6 +265,9 @@ internal fun ModelManagementScreen(
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
+                item(key = "device-capability") {
+                    DeviceCapabilitySummary(profile = deviceProfile, recommended = recommendedModel)
+                }
                 if (!viewModel.deviceCapable) {
                     item(key = "unsupported") {
                         Text(stringResource(R.string.err_llm_device_unsupported), color = MaterialTheme.colorScheme.error)
@@ -230,14 +288,18 @@ internal fun ModelManagementScreen(
                     if (entries.isEmpty()) return@forEach
                     val (key, title, hint) = group
                     item(key = "$key-title") { ModelGroupHeading(stringResource(title), stringResource(hint)) }
-                    items(entries.sortedByDescending { it.installed }, key = { it.id }) { entry ->
+                    items(entries.sortedWith(compareBy<LocalModelEntry> { fitsById[it.id]?.compatible != true }.thenByDescending { it.installed }), key = { it.id }) { entry ->
                         val kind = entry.kind
                         val workId = kind?.takeUnless { entry.installed }?.let { activeDownloads[it]?.id ?: queuedIds[it] }
+                        val fit = fitsById[entry.id]
                         ManagedModelCard(
                             entry = entry,
                             selected = entry.id == selectedId,
                             busy = busy || importing,
-                            useEnabled = viewModel.deviceCapable,
+                            useEnabled = viewModel.deviceCapable && fit?.compatible == true,
+                            downloadEnabled = fit?.compatible == true,
+                            compatibilityMessage = fit?.status?.let { modelFitMessage(it, context) }.orEmpty(),
+                            recommended = entry.id == recommendedModel?.id,
                             download = kind?.takeUnless { entry.installed }?.let { activeDownloads[it] },
                             downloadId = workId,
                             queued = !entry.installed && kind in queued,
@@ -450,6 +512,9 @@ private fun ManagedModelCard(
     selected: Boolean,
     busy: Boolean,
     useEnabled: Boolean,
+    downloadEnabled: Boolean,
+    compatibilityMessage: String,
+    recommended: Boolean,
     download: WorkInfo?,
     downloadId: UUID?,
     queued: Boolean,
@@ -484,6 +549,17 @@ private fun ManagedModelCard(
                     Text(description, style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+                if (recommended) {
+                    Surface(shape = RoundedCornerShape(6.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
+                        Text(stringResource(R.string.model_device_recommended, modelManagerDisplayName(entry)),
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer)
+                    }
+                }
+                Text(compatibilityMessage, style = MaterialTheme.typography.bodySmall,
+                    color = if (compatibilityMessage == stringResource(R.string.model_fit_compatible))
+                        MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error)
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -507,7 +583,7 @@ private fun ManagedModelCard(
                             shape = RoundedCornerShape(18.dp), contentPadding = PaddingValues(horizontal = 14.dp)) {
                             Text(stringResource(R.string.model_download_cancel))
                         }
-                        entry.kind != null -> OutlinedButton(onClick = onDownload, enabled = !busy && useEnabled && !queued,
+                        entry.kind != null -> OutlinedButton(onClick = onDownload, enabled = !busy && downloadEnabled && !queued,
                             modifier = Modifier.height(36.dp).align(Alignment.CenterVertically), shape = RoundedCornerShape(18.dp),
                             contentPadding = PaddingValues(horizontal = 14.dp)) {
                             Text(if (queued) stringResource(R.string.settings_paddle_btn_processing)

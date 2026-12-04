@@ -267,6 +267,7 @@ class PresetQuickSwitchOverlay(private val context: Context) {
         TranslatorEngine.TENCENT -> context.getString(R.string.settings_engine_tencent)
         TranslatorEngine.LOCAL_SAKURA -> context.getString(R.string.settings_engine_local_sakura)
         TranslatorEngine.LOCAL_HY_MT2 -> context.getString(R.string.settings_engine_local_hymt2)
+        TranslatorEngine.LOCAL_HY_MT1_5 -> context.getString(R.string.settings_engine_local_hymt15)
         TranslatorEngine.LOCAL_INDEX_TRANSLATE -> context.getString(R.string.settings_engine_local_index_translate)
         TranslatorEngine.LOCAL_QWEN3 -> context.getString(R.string.settings_engine_local_qwen3)
     }

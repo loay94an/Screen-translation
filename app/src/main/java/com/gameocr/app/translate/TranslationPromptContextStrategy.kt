@@ -6,6 +6,7 @@ import com.gameocr.app.data.TranslatorEngine
 internal enum class TranslationPromptContextStrategy {
     GENERIC_STRUCTURED,
     HY_MT2_OFFICIAL,
+    HY_MT1_5_OFFICIAL,
     INDEX_OFFICIAL,
     GGUF_STRUCTURED,
     SAKURA_OFFICIAL,
@@ -19,6 +20,7 @@ internal object TranslationPromptContextPolicy {
         TranslatorEngine.LOCAL_INDEX_TRANSLATE -> TranslationPromptContextStrategy.INDEX_OFFICIAL
         TranslatorEngine.LOCAL_QWEN3 -> TranslationPromptContextStrategy.GGUF_STRUCTURED
         TranslatorEngine.LOCAL_HY_MT2 -> TranslationPromptContextStrategy.HY_MT2_OFFICIAL
+        TranslatorEngine.LOCAL_HY_MT1_5 -> TranslationPromptContextStrategy.HY_MT1_5_OFFICIAL
         TranslatorEngine.LOCAL_SAKURA -> TranslationPromptContextStrategy.SAKURA_OFFICIAL
         TranslatorEngine.DEEPL,
         TranslatorEngine.NIUTRANS,

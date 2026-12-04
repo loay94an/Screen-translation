@@ -444,7 +444,7 @@
     <string name="log_export_action">تصدير</string>
     <string name="log_export_cancel">إلغاء</string>
     <string name="log_export_export_time">تاريخ التصدير:</string>
-    <string name="log_export_header_format">سجلات مترجم الشاشة (%1$d إدخالات)</string>
+    <string name="log_export_header_format">تقرير العمل والأخطاء - مترجم الشاشة (%1$d إدخالات)</string>
     <string name="log_export_image">لقطة شاشة OCR:</string>
     <string name="log_export_include_images">تضمين لقطات شاشة OCR وتصدير ملف ZIP</string>
     <string name="log_export_include_images_unavailable">لا توجد لقطات شاشة OCR في فلتر السجل الحالي</string>
@@ -469,11 +469,12 @@
     <string name="log_msg_translate_failed_format">فشلت الترجمة [%1$s]</string>
     <string name="log_share">مشاركة السجلات</string>
     <string name="log_share_chooser">مشاركة / حفظ السجلات</string>
-    <string name="log_share_subject">سجلات مترجم الشاشة</string>
+    <string name="log_share_subject">تقرير العمل والأخطاء - مترجم الشاشة</string>
     <string name="log_snack_copied_format">تم نسخ %1$d إدخال سجل إلى الحافظة</string>
     <string name="log_snack_copied_full">تم نسخ السجل الكامل إلى الحافظة</string>
     <string name="log_snack_copied_summary">كان السجل كبيرًا جدًا بحيث لا يمكن وضعه في الحافظة، لذلك تم نسخ ملخص. استخدم المشاركة لحفظ السجل الكامل.</string>
-    <string name="log_title">السجلات</string>
+    <string name="log_title">تقارير العمل والأخطاء</string>
+    <string name="log_report_description">انسخ التقرير أو شاركه لإرسال تفاصيل الالتقاط والتعرّف الضوئي والترجمة والأخطاء الأخيرة للمساعدة في تشخيص المشكلة. قد يتضمن نصوصًا تعرّف عليها التطبيق من شاشتك؛ راجعه قبل المشاركة.</string>
     <string name="loop_countdown_hint">جارٍ بدء الترجمة التلقائية…</string>
     <string name="main_action_grant_overlay_first">امنح تراكب أولاً</string>
     <string name="main_action_start_format">بدء الالتقاط (%1$s)</string>
@@ -498,7 +499,7 @@
     <string name="main_hint_shizuku_ready">Shizuku جاهز: لا يوجد مربع حوار إذن</string>
     <string name="main_label_start_mode">وضع البدء</string>
     <string name="main_label_usage">الاستخدام</string>
-    <string name="main_logs">السجلات</string>
+    <string name="main_logs">تقارير العمل والأخطاء</string>
     <string name="main_preset_discard_then_apply">تجاهل ثم تطبيق</string>
     <string name="main_preset_loading">جارٍ تحميل الإعدادات المسبقة…</string>
     <string name="main_preset_models_not_ready">النماذج المطلوبة غير جاهزة</string>
@@ -989,6 +990,7 @@
     <string name="settings_engine_deepl">DeepL</string>
     <string name="settings_engine_google">جوجل</string>
     <string name="settings_engine_local_hymt2">Hy-MT2</string>
+    <string name="settings_engine_local_hymt15">HY-MT1.5</string>
     <string name="settings_engine_local_sakura">ساكورا (JA→zh-CN)</string>
     <string name="settings_engine_niutrans">NiuTrans</string>
     <string name="settings_engine_openai_llm">LLM متوافق مع OpenAI</string>
@@ -1868,6 +1870,7 @@
     <string name="toast_loop_on">الترجمة التلقائية قيد التشغيل (كل %1$sث)</string>
     <string name="toast_loop_on_smart">الترجمة التلقائية قيد التشغيل (انتظر حتى يبقى النص ثابتًا لمدة %1$d مللي ثانية)</string>
     <string name="toast_ocr_failed_format">فشل OCR [%1$s]: %2$s</string>
+    <string name="capture_loading_timeout_message">استغرقت عملية الالتقاط أو الترجمة أكثر من 3 دقائق. أُخفي مؤشر الانتظار؛ راجع التقرير لمعرفة آخر مرحلة مكتملة، ثم أعد تشغيل خدمة الالتقاط قبل المحاولة مجددًا.</string>
     <string name="toast_ocr_unreliable_result">ثقة OCR منخفضة جدًا بحيث لا يمكن اكتشاف نص صالح. اضبط منطقة الالتقاط. إذا كانت الصورة الملتقطة فارغة، سوداء، أو ضبابية، تحقق مما إذا كانت حماية مشاركة الشاشة ممكّنة.</string>
     <string name="toast_shizuku_dry_run_failed">التقاط Shizuku لا يعمل — على الأرجح لم يتم الاقتران عبر ADB. افتح تطبيق Shizuku وابدأه باستخدام ADB / تصحيح الأخطاء اللاسلكي، أو انتقل إلى MediaProjection على الشاشة الرئيسية.</string>
     <string name="toast_skill_switched_full_screen">انقر على الكرة لترجمة ملء الشاشة</string>
@@ -1985,4 +1988,18 @@
     <string name="word_select_btn_redraw">إعادة الرسم</string>
     <string name="word_select_btn_translate">ترجمة</string>
     <string name="word_select_hint_drawing">اسحب مستطيلاً حول النص لترجمته</string>
+    <string name="model_device_profile_title">فحص إمكانيات الجهاز</string>
+    <string name="model_device_profile_ram">الذاكرة: %1$s إجمالي · %2$s متاحة</string>
+    <string name="model_device_profile_storage">مساحة التخزين الحرة: %1$s</string>
+    <string name="model_device_profile_abi">معمارية المعالج: %1$s</string>
+    <string name="model_device_recommended">النموذج الموصى به لهذا الجهاز: %1$s</string>
+    <string name="model_device_no_recommendation">لا يوجد حاليًا نموذج يجتاز تقدير الذاكرة ومساحة التخزين.</string>
+    <string name="model_device_recommendation_hint">تعتمد التوصية على الذاكرة المتاحة حاليًا والتخزين ومعمارية المعالج. لا يغني ذلك عن اختبار السرعة وجودة الترجمة فعليًا.</string>
+    <string name="model_fit_compatible">متوافق مع موارد الجهاز الحالية</string>
+    <string name="model_fit_low_memory">غير موصى به: الذاكرة المتاحة أقل من التقدير الاحتياطي</string>
+    <string name="model_fit_low_storage">مساحة التخزين الحرة لا تكفي للنموذج وهامش التثبيت</string>
+    <string name="model_fit_unsupported_android">يتطلب تشغيل النماذج المحلية Android 13 أو أحدث</string>
+    <string name="model_fit_unsupported_abi">هذا الإصدار يدعم حاليًا أجهزة arm64-v8a فقط</string>
+    <string name="model_fit_memory_unknown">تعذر قراءة الذاكرة المتاحة؛ لا يمكن تأكيد التوافق</string>
+    <string name="model_fit_storage_unknown">تعذر تحديد مساحة التخزين المطلوبة للنموذج</string>
 </resources>
