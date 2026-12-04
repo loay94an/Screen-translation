@@ -400,6 +400,8 @@ class CaptureService : Service() {
     private var loopJob: Job? = null
     private var settledPageExecutionJob: Job? = null
     private var translationRenderJob: Job? = null
+    /** Independent watchdog: native OCR/LLM calls may stall without returning to the capture coroutine. */
+    private var loadingWatchdogJob: Job? = null
     private var ocrWarmupJob: Job? = null
     private var localLlmWarmupJob: Job? = null
     private var previousLoopFingerprint: LoopFrameFingerprint? = null
@@ -811,12 +813,32 @@ class CaptureService : Service() {
         delay(CAPTURE_CHROME_SETTLE_MS)
     }
 
+    private fun showLoadingHintWithWatchdog() {
+        overlay?.showLoadingHint()
+        loadingWatchdogJob?.cancel()
+        loadingWatchdogJob = scope.launch {
+            delay(180_000L)
+            val message = getString(R.string.capture_loading_timeout_message)
+            logRepository.error(LogRepository.Category.CAPTURE, message)
+            withContext(Dispatchers.Main.immediate) {
+                overlay?.dismissLoading()
+                overlay?.showErrorHint(message)
+            }
+        }
+    }
+
+    private fun dismissLoadingHint() {
+        loadingWatchdogJob?.cancel()
+        loadingWatchdogJob = null
+        overlay?.dismissLoading()
+    }
+
     private fun restoreCaptureChrome(showLoading: Boolean, restoreFloatingButton: Boolean) {
         mainScope.launch {
             overlay?.setPerformanceOverlayHiddenForCapture(hidden = false)
             captureRegionBorder?.setHiddenForCapture(hidden = false)
             if (restoreFloatingButton) floatingButton?.show()
-            if (showLoading) overlay?.showLoadingHint()
+            if (showLoading) showLoadingHintWithWatchdog()
             Timber.d(
                 "Capture chrome restored after screenshot loading=%s floatingButton=%s",
                 showLoading,
@@ -884,7 +906,7 @@ class CaptureService : Service() {
         // captures the frame. The floating button and loading indicator return only
         // after the screenshot bitmap has been acquired.
         scope.launch {
-            mainScope.async { overlay?.showLoadingHint() }.await()
+            mainScope.async { showLoadingHintWithWatchdog() }.await()
             prepareCleanCaptureFrame(hideFloatingButton = true)
             captureOnce(
                 showLoadingAfterScreenshot = true,
@@ -1171,7 +1193,7 @@ class CaptureService : Service() {
                 showLoading = false,
                 restoreFloatingButton = restoreFloatingButtonAfterScreenshot
             )
-            mainScope.launch { overlay?.dismissLoading() }
+            mainScope.launch { dismissLoadingHint() }
             return
         }
         val diagId = captureSequence.incrementAndGet()
@@ -2397,7 +2419,7 @@ class CaptureService : Service() {
             } finally {
                 withContext(NonCancellable + Dispatchers.Main.immediate) {
                     if (translationBatchGate.accepts(batchId)) {
-                        overlay?.dismissLoading()
+                        dismissLoadingHint()
                     }
                 }
             }
@@ -4253,7 +4275,7 @@ class CaptureService : Service() {
                 // delayed text repair) reaches its terminal path. Capture cleanup only handles
                 // failures and synchronous rendering paths that did not transfer that ownership.
                 if (!translationJobOwnsLoading(diagId)) {
-                    mainScope.launch { overlay?.dismissLoading() }
+                    mainScope.launch { dismissLoadingHint() }
                 } else {
                     logVerticalDiag(diagId, "loading retained until translation batch finishes")
                 }
