@@ -4279,6 +4279,13 @@ class CaptureService : Service() {
                 } else {
                     logVerticalDiag(diagId, "loading retained until translation batch finishes")
                 }
+            } else {
+                // Early returns before beginTranslationBatch (for example, a loop frame that is
+                // already being translated or whose result is still visible) must also release
+                // the immediate spinner. Otherwise no job owns loading and the spinner is orphaned.
+                restoreCaptureChromeOnce(showLoading = false)
+                logVerticalDiag(diagId, "capture exited before attempt started")
+                mainScope.launch { dismissLoadingHint() }
             }
             activeCaptureDisplayRegion = null
             captureLock.unlock()
