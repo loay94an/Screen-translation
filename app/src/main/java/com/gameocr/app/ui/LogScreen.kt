@@ -21,6 +21,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.graphics.BitmapFactory
 import androidx.activity.compose.BackHandler
 import androidx.compose.material.icons.Icons
@@ -67,6 +68,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
+import com.gameocr.app.BuildConfig
 import com.gameocr.app.R
 import com.gameocr.app.data.LogRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -603,6 +605,13 @@ private fun formatForExport(context: Context, entries: List<LogRepository.Entry>
     val sb = StringBuilder()
     sb.append(context.getString(R.string.log_export_header_format, entries.size)).append('\n')
     sb.append(context.getString(R.string.log_export_export_time)).append(ts.format(Date())).append('\n')
+    sb.append("App: ").append(BuildConfig.VERSION_NAME)
+        .append(" (").append(BuildConfig.VERSION_CODE).append(")\n")
+    sb.append("Package: ").append(BuildConfig.APPLICATION_ID).append('\n')
+    sb.append("Device: ").append(Build.MANUFACTURER).append(' ').append(Build.MODEL).append('\n')
+    sb.append("Android: ").append(Build.VERSION.RELEASE).append(" (API ")
+        .append(Build.VERSION.SDK_INT).append(")\n")
+    sb.append("Locale: ").append(Locale.getDefault().toLanguageTag()).append('\n')
     sb.append("─".repeat(40)).append('\n')
     for (e in entries) {
         val cat = context.getString(
