@@ -295,7 +295,7 @@ fun LogScreen(
             onDismiss = { showExportOptions = false },
             onExport = { includeImages ->
                 showExportOptions = false
-                val text = formatForExport(context, filtered)
+                val text = formatForExport(context, filtered, settings)
                 shareLogExport(
                     context = context,
                     text = text,
