@@ -5865,11 +5865,15 @@ class CaptureService : Service() {
     }
 
     private fun logVerticalDiag(diagId: Long, message: String) {
-        VerticalDiagnosticLog.i("capture#$diagId $message")
+        val reportMessage = "capture#$diagId $message"
+        VerticalDiagnosticLog.i(reportMessage)
+        logRepository.info(LogRepository.Category.CAPTURE, reportMessage)
     }
 
     private fun logVerticalDiag(t: Throwable, diagId: Long, message: String) {
-        VerticalDiagnosticLog.w(t, "capture#$diagId $message")
+        val reportMessage = "capture#$diagId $message"
+        VerticalDiagnosticLog.w(t, reportMessage)
+        logRepository.error(LogRepository.Category.CAPTURE, reportMessage, t)
     }
 
     private fun wordSelectTtsAction(
