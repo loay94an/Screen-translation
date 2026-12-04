@@ -1078,6 +1078,7 @@
 
     <!-- Logs page -->
     <string name="log_title">Work &amp; error reports</string>
+    <string name="log_report_description">Copy or share this report to send the latest capture, OCR, translation, and error details for troubleshooting.</string>
     <string name="log_copy">Copy to clipboard</string>
     <string name="log_share">Share logs</string>
     <string name="log_clear">Clear logs</string>
