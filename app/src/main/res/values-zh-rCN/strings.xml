@@ -1077,7 +1077,7 @@
 
     <!-- 日志页 -->
     <string name="log_title">工作与错误报告</string>
-    <string name="log_report_description">复制或分享此报告，以发送最近的截屏、OCR、翻译和错误详情，便于排查问题。</string>
+    <string name="log_report_description">复制或分享此报告，以发送最近的截屏、OCR、翻译和错误详情，便于排查问题。报告可能包含屏幕识别出的文本，请在分享前检查。</string>
     <string name="log_copy">复制到剪贴板</string>
     <string name="log_share">分享日志</string>
     <string name="log_clear">清空日志</string>
