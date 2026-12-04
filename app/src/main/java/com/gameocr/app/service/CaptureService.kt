@@ -1538,7 +1538,7 @@ class CaptureService : Service() {
             restoreCaptureChromeOnce(showLoading = false)
             logWordSelectPerf("pipeline_finished")
             logVerticalDiag(diagId, "finish")
-            mainScope.launch { overlay?.dismissLoading() }
+            mainScope.launch { dismissLoadingHint() }
             captureLock.unlock()
         }
     }
@@ -2989,7 +2989,7 @@ class CaptureService : Service() {
                 showLoading = false,
                 restoreFloatingButton = restoreFloatingButtonAfterScreenshot
             )
-            mainScope.launch { overlay?.dismissLoading() }
+            mainScope.launch { dismissLoadingHint() }
             return
         }
         val diagId = captureSequence.incrementAndGet()
