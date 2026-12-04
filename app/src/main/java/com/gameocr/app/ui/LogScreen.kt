@@ -71,6 +71,8 @@ import androidx.lifecycle.ViewModel
 import com.gameocr.app.BuildConfig
 import com.gameocr.app.R
 import com.gameocr.app.data.LogRepository
+import com.gameocr.app.data.Settings
+import com.gameocr.app.data.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.File
 import java.text.SimpleDateFormat
@@ -94,6 +96,7 @@ fun LogScreen(
     viewModel: LogViewModel = hiltViewModel()
 ) {
     val entries by viewModel.entries.collectAsState()
+    val settings by viewModel.settings.collectAsState(initial = Settings())
     var filter by remember { mutableStateOf<LogFilter>(LogFilter.All) }
     var showExportOptions by remember { mutableStateOf(false) }
     var includeImagesInExport by remember { mutableStateOf(false) }
@@ -162,7 +165,7 @@ fun LogScreen(
                     IconButton(
                         enabled = filtered.isNotEmpty(),
                         onClick = {
-                            val text = formatForExport(context, filtered)
+                            val text = formatForExport(context, filtered, settings)
                             val copiedFull = copyToClipboardSafely(context, text)
                             val msg = if (copiedFull) {
                                 String.format(copiedFormat, filtered.size)
@@ -591,9 +594,11 @@ private fun LogImageDialog(
 
 @HiltViewModel
 class LogViewModel @Inject constructor(
-    private val repo: LogRepository
+    private val repo: LogRepository,
+    settingsRepository: SettingsRepository,
 ) : ViewModel() {
     val entries = repo.entries
+    val settings = settingsRepository.settings
     fun clear() = repo.clear()
 }
 
@@ -606,7 +611,11 @@ class LogViewModel @Inject constructor(
  *
  * 顺序按传入的 entries 顺序（UI 已经按倒序展示，导出时也保持倒序）。
  */
-private fun formatForExport(context: Context, entries: List<LogRepository.Entry>): String {
+private fun formatForExport(
+    context: Context,
+    entries: List<LogRepository.Entry>,
+    settings: Settings,
+): String {
     val ts = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
     val sb = StringBuilder()
     sb.append(context.getString(R.string.log_export_header_format, entries.size)).append('\n')
@@ -618,6 +627,10 @@ private fun formatForExport(context: Context, entries: List<LogRepository.Entry>
     sb.append("Android: ").append(Build.VERSION.RELEASE).append(" (API ")
         .append(Build.VERSION.SDK_INT).append(")\n")
     sb.append("Locale: ").append(Locale.getDefault().toLanguageTag()).append('\n')
+    sb.append("OCR engine: ").append(settings.ocrEngine.name).append('\n')
+    sb.append("Translation engine: ").append(settings.translatorEngine.name).append('\n')
+    sb.append("Language pair: ").append(settings.sourceLang).append(" -> ")
+        .append(settings.targetLang).append('\n')
     sb.append("─".repeat(40)).append('\n')
     for (e in entries) {
         val cat = context.getString(
