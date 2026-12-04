@@ -474,6 +474,7 @@
     <string name="log_snack_copied_full">تم نسخ السجل الكامل إلى الحافظة</string>
     <string name="log_snack_copied_summary">كان السجل كبيرًا جدًا بحيث لا يمكن وضعه في الحافظة، لذلك تم نسخ ملخص. استخدم المشاركة لحفظ السجل الكامل.</string>
     <string name="log_title">تقارير العمل والأخطاء</string>
+    <string name="log_report_description">انسخ التقرير أو شاركه لإرسال تفاصيل الالتقاط والتعرّف الضوئي والترجمة والأخطاء الأخيرة للمساعدة في تشخيص المشكلة.</string>
     <string name="loop_countdown_hint">جارٍ بدء الترجمة التلقائية…</string>
     <string name="main_action_grant_overlay_first">امنح تراكب أولاً</string>
     <string name="main_action_start_format">بدء الالتقاط (%1$s)</string>
