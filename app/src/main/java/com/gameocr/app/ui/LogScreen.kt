@@ -224,6 +224,12 @@ fun LogScreen(
                     label = { Text(stringResource(R.string.log_filter_errors)) }
                 )
             }
+            Text(
+                text = stringResource(R.string.log_report_description),
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             if (filtered.isEmpty()) {
                 Box(
                     modifier = Modifier.fillMaxSize(),
